@@ -38,6 +38,7 @@ flowchart TD
 - RF-06: El sistema ha d'implementar la lògica dels vigilants amb els estats PATRULLA (ruta fixa) i PERSECUCIÓ (quan el jugador és a prop i en línia de visió) mitjançant funcions pures en JavaScript separades del dibuix en Canvas.
 - RF-07: El backend Flask ha de proveir un endpoint per a obtenir la definició del nivell en format JSON (mapa de caselles, obres, sortida i rutes de patrulla) i un endpoint per a calcular la puntuació.
 - RF-08: El frontend ha de mostrar en el HUD el nombre d'obres recollides, el temps i la puntuació.
+- RF-09: Quan s'inicia o es reinicia una partida, el sistema ha d'evitar que un vigilant provoqui la derrota immediata del jugador durant els primers instants de la partida.
 
 ## 5. Criteris d’acceptació i proves (Gherkin scenarios)
 - GS-01: Moviment del jugador i col·lisió amb paret
@@ -54,3 +55,6 @@ Atès que un vigilant està en estat PATRULLA seguint la seva ruta fixa quan el 
 
 - GS-05: Endpoints Flask de nivell i càlcul de puntuació
 Atès que existeix el fitxer JSON del nivell i dades de partida per puntuar quan es consulten els endpoints Flask corresponents aleshores el servidor retorna el nivell en JSON i la puntuació calculada.
+
+- GS-06: Inici segur sense derrota immediata
+Atès que la partida s'acaba d'iniciar o reiniciar i el jugador encara no s'ha mogut o triga uns instants a actuar quan es comprova l'estat inicial i l'actuació dels vigilants aleshores no es produeix una derrota immediata a l'arrencada i el jugador disposa d'un marge inicial per començar a jugar.
