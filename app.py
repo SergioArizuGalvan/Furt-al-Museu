@@ -1,6 +1,7 @@
 import glob
 import json
 import os
+from datetime import datetime, timezone
 
 from flask import Flask, abort, jsonify, render_template, request
 
@@ -9,9 +10,12 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PUNTS_PER_OBRA = 100
 TEMPS_MAXIM_BONUS = 120
 PENALITZACIO_PER_DETECCIO = 50
+MAX_ENTRADES_RANKING = 10
+NOM_MAXIM_RANKING = 20
 
 app = Flask(__name__)
 app.config["NIVELLS_DIR"] = os.path.join(BASE_DIR, "data", "levels")
+app.config["RANKING_FILE"] = os.path.join(BASE_DIR, "data", "ranking.json")
 
 
 def carregar_nivell(nivell_id):
@@ -21,6 +25,48 @@ def carregar_nivell(nivell_id):
         return None
     with open(ruta, encoding="utf-8") as fitxer:
         return json.load(fitxer)
+
+
+def es_entrada_ranking_valida(entrada):
+    return (
+        isinstance(entrada, dict)
+        and isinstance(entrada.get("nom"), str)
+        and bool(entrada["nom"].strip())
+        and isinstance(entrada.get("puntuacio"), int)
+        and not isinstance(entrada["puntuacio"], bool)
+        and entrada["puntuacio"] >= 0
+    )
+
+
+def llegir_ranking():
+    """Retorna les deu millors puntuacions desades, de major a menor."""
+    try:
+        with open(app.config["RANKING_FILE"], encoding="utf-8") as fitxer:
+            dades = json.load(fitxer)
+    except (OSError, json.JSONDecodeError):
+        return []
+
+    if not isinstance(dades, list):
+        return []
+
+    entrades = [
+        entrada for entrada in dades if es_entrada_ranking_valida(entrada)
+    ]
+    entrades.sort(key=lambda entrada: entrada["puntuacio"], reverse=True)
+    return entrades[:MAX_ENTRADES_RANKING]
+
+
+def desar_ranking(entrades):
+    ruta = app.config["RANKING_FILE"]
+    directori = os.path.dirname(ruta)
+    if directori:
+        os.makedirs(directori, exist_ok=True)
+
+    ruta_temporal = f"{ruta}.tmp"
+    with open(ruta_temporal, "w", encoding="utf-8") as fitxer:
+        json.dump(entrades, fitxer, ensure_ascii=False, indent=2)
+        fitxer.write("\n")
+    os.replace(ruta_temporal, ruta)
 
 
 def calcular_puntuacio(
@@ -108,7 +154,10 @@ def puntuar_partida():
         abort(400, description="Els camps no poden ser negatius")
 
     if obres_recollides > total_obres:
-        abort(400, description="Les obres recollides no poden superar el total")
+        abort(
+            400,
+            description="Les obres recollides no poden superar el total",
+        )
 
     bonus_temps = max(0, TEMPS_MAXIM_BONUS - int(temps_segons))
     penalitzacio = deteccions * PENALITZACIO_PER_DETECCIO
@@ -129,6 +178,53 @@ def puntuar_partida():
             "puntuacio": punts,
         }
     )
+
+
+@app.get("/api/ranking")
+@app.get("/api/ranquing")
+def obtenir_ranking():
+    return jsonify(llegir_ranking())
+
+
+@app.post("/api/ranking")
+@app.post("/api/ranquing")
+def registrar_ranking():
+    dades = request.get_json(silent=True)
+    if not isinstance(dades, dict):
+        abort(400, description="Es requereix un cos JSON")
+
+    nom = dades.get("nom")
+    if not isinstance(nom, str) or not nom.strip():
+        abort(400, description="El nom és obligatori")
+    nom = nom.strip()
+    if len(nom) > NOM_MAXIM_RANKING:
+        abort(
+            400,
+            description=(
+                f"El nom no pot superar els {NOM_MAXIM_RANKING} caràcters"
+            ),
+        )
+
+    puntuacio = dades.get("puntuacio")
+    if (
+        not isinstance(puntuacio, (int, float))
+        or isinstance(puntuacio, bool)
+        or puntuacio < 0
+    ):
+        abort(400, description="La puntuació ha de ser un número no negatiu")
+
+    entrada = {
+        "nom": nom,
+        "puntuacio": int(puntuacio),
+        "data": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    }
+    entrades = llegir_ranking()
+    entrades.append(entrada)
+    entrades.sort(key=lambda entrada: entrada["puntuacio"], reverse=True)
+    ranking = entrades[:MAX_ENTRADES_RANKING]
+    desar_ranking(ranking)
+
+    return jsonify({"entrada": entrada, "ranking": ranking}), 201
 
 
 if __name__ == "__main__":
