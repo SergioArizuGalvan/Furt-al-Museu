@@ -71,6 +71,23 @@ export function potDetectarJugador(mapa, vigilant, jugador, rang = RANG_DETECCIO
   return estaAProp(vigilant, jugador, rang) && teLiniaVisio(mapa, vigilant, jugador);
 }
 
+export function calcularConeVisio(mapa, vigilant, rang = RANG_DETECCIO) {
+  const caselles = [];
+
+  for (const direccio of DIRECCIONS) {
+    for (let distancia = 1; distancia <= rang; distancia += 1) {
+      const x = vigilant.x + direccio.dx * distancia;
+      const y = vigilant.y + direccio.dy * distancia;
+      if (!esTransitable(mapa, x, y)) {
+        break;
+      }
+      caselles.push({ x, y });
+    }
+  }
+
+  return caselles;
+}
+
 export function mourePatrulla(vigilant) {
   if (vigilant.ruta.length === 1) {
     return { ...vigilant, x: vigilant.ruta[0].x, y: vigilant.ruta[0].y };

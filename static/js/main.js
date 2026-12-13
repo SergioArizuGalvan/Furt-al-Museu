@@ -14,6 +14,7 @@ import {
   ESTAT_PERSECUCIO,
 } from "./npc.js";
 import { obtenirDadesHud, actualitzarHud } from "./hud.js";
+import { dibuixarConeVisio } from "./dibuix.js";
 
 const MIDA_CASELLA = 40;
 const INTERVAL_MOVIMENT_JUGADOR = 130;
@@ -170,6 +171,17 @@ function dibuixarMapa() {
   }
 }
 
+function dibuixarConesVisio() {
+  for (const vigilant of estatPartida.vigilants) {
+    dibuixarConeVisio(
+      ctx,
+      estatPartida.mapa,
+      vigilant,
+      MIDA_CASELLA
+    );
+  }
+}
+
 function dibuixarSortida() {
   const { x, y } = estatPartida.sortida;
   ctx.fillStyle = "#2e9e5b";
@@ -225,6 +237,7 @@ function dibuixarMissatge(final) {
 
 function dibuixar() {
   dibuixarMapa();
+  dibuixarConesVisio();
   dibuixarSortida();
   dibuixarObres();
   dibuixarVigilants();
