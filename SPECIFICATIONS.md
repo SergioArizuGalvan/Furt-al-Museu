@@ -4,6 +4,8 @@
 **Furt al Museu** és un joc web 2D d'infiltració amb vista zenital sobre un mapa de caselles en HTML5 Canvas i backend en Flask[cite: 3, 4]. El jugador controla un lladre que ha de recollir les obres d'art d'un museu i arribar a la sortida sense ser atrapat pels vigilants (NPC).
 
 ## 2. User Stories (Històries d'Usuari)
+
+\## Increment 1: Producte Mínim Viable
 - US-01: Com a jugador, vull moure el lladre pel mapa amb les tecles de fletxa o WASD i xocar amb les parets per desplaçar-me per les sales sense travessar murs.
 - US-02: Com a jugador, vull recollir totes les obres d'art i arribar a la sortida per guanyar la partida, o perdre si un vigilant em toca.
 - US-03: Com a jugador, vull enfrontar-me a vigilants que patrullen una ruta fixa i em persegueixen si em detecten.
@@ -30,6 +32,9 @@ flowchart TD
 ```
 
 ## 4. Requisits
+
+\## Increment 1: Producte Mínim Viable
+
 - RF-01: El sistema ha de permetre al jugador moure el personatge pel mapa de caselles mitjançant les tecles de fletxa o WASD.
 - RF-02: Quan el jugador intente desplaçar-se cap a una casella marcada com a paret, el sistema ha d'impedir que travessi la paret i mantenir la posició actual del jugador.
 - RF-03: Quan el jugador passe per la casella d'una obra d'art, el sistema ha de registrar la recollida de l'obra.
@@ -40,7 +45,37 @@ flowchart TD
 - RF-08: El frontend ha de mostrar en el HUD el nombre d'obres recollides, el temps i la puntuació.
 - RF-09: Quan s'inicia o es reinicia una partida, el sistema ha d'evitar que un vigilant provoqui la derrota immediata del jugador durant els primers instants de la partida.
 
+\## Increment 2: 
+
+- RF-10: Estats avançats del vigilant
+Quan un vigilant detecta un indici o perd el contacte visual amb el jugador durant una partida activa, el sistema ha de gestionar les transicions entre els estats SOSPITA, CERCA, RETORN i la resta d'estats del vigilant.
+
+- RF-11: Visualització del con de visió del vigilant
+Durant una partida activa, el sistema ha de dibuixar el con de visió de cada vigilant al tauler per fer visible la seva zona de detecció.
+
+- RF-12: Llançament de moneda i generació de soroll
+Quan el jugador prem la tecla Espai durant una partida activa i disposa de monedes disponibles, el sistema ha de llançar una moneda que genera un soroll amb un radi d'abast definit.
+
+- RF-13: Progressió de tres nivells de dificultat creixent
+Quan s'inicia o es selecciona un nivell de la partida, el sistema ha de configurar el nivell amb una dificultat creixent entre els tres nivells disponibles.
+
+- RF-14: Bonus per temps en el càlcul de puntuació
+Quan es calcula la puntuació d'una partida, el sistema ha d'afegir un bonus en funció del temps restant o de la rapidesa de resolució del nivell.
+
+- RF-15: Penalització per detecció en la puntuació
+Quan el jugador és detectat per un vigilant durant una partida, el sistema ha d'aplicar una penalització a la puntuació de la partida per cada detecció registrada.
+
+- RF-16: Persistència i consulta del rànquing Top 10 al backend
+Quan finalitza una partida o se sol·licita la classificació, el sistema ha de guardar i retornar al backend el rànquing ordenat de les deu millors puntuacions.
+
+- RF-17: Gestió de pantalles d'inici, pausa i fi de partida
+Durant el cicle de vida de l'aplicació, el sistema ha de mostrar i gestionar les pantalles d'inici, pausa i fi de partida segons l'estat de la sessió de joc.
+
+
 ## 5. Criteris d’acceptació i proves (Gherkin scenarios)
+
+\## Increment 1: Producte Mínim Viable
+
 - GS-01: Moviment del jugador i col·lisió amb paret
 Atès que el jugador està situat en una casella lliure adjacent a una paret a la dreta quan el jugador prem la fletxa dreta o la tecla D aleshores el jugador no travessa la paret i es manté a la seva casella actual.
 
@@ -58,3 +93,29 @@ Atès que existeix el fitxer JSON del nivell i dades de partida per puntuar quan
 
 - GS-06: Inici segur sense derrota immediata
 Atès que la partida s'acaba d'iniciar i el jugador encara no s'ha mogut o triga uns instants a actuar quan es comprova l'estat inicial i l'actuació dels vigilants aleshores no es produeix una derrota immediata a l'arrencada i el jugador disposa d'un marge inicial per començar a jugar.
+
+\## Increment 2:
+
+- GS-07: Transició cap a SOSPITA i CERCA davant d'un indici
+Atès que un vigilant està en patrulla i rep un indici de presència o un avís de soroll quan es produeix l'indici o el vigilant arriba a la zona d'interès aleshores el vigilant passa a l'estat SOSPITA o CERCA segons correspongui per investigar la zona.
+
+- GS-08: Retorn a la ruta després de CERCA sense trobar el jugador
+Atès que un vigilant està en estat CERCA buscant el jugador en una zona quan s'esgota el temps o els passos de cerca sense detectar el jugador aleshores el vigilant passa a l'estat RETORN per tornar a la seva ruta de patrulla.
+
+- GS-09: Con de visió visible al tauler durant la partida
+Atès que hi ha vigilants actius en un nivell en curs quan es renderitza el tauler de la partida aleshores es mostra de manera visible el con de visió de cada vigilant reflectint la seva zona de detecció.
+
+- GS-10: Soroll de moneda i atracció de vigilants
+Atès que el jugador té monedes disponibles durant una partida activa quan el jugador prem la tecla Espai per llançar una moneda aleshores es genera un soroll al punt d'impacte i els vigilants dins del radi d'abast reaccionen acostant-se cap a la posició del soroll.
+
+- GS-11: Selecció i progressió entre tres nivells de dificultat
+Atès que existeixen tres nivells configurats amb dificultat creixent quan el jugador inicia o avança per aquests nivells aleshores el sistema aplica paràmetres més exigents en cada nivell superior.
+
+- GS-12: Càlcul de puntuació amb bonus de temps i penalització per detecció
+Atès que una partida es completa amb un temps restant i un nombre determinat de deteccions quan es calcula la puntuació final aleshores se suma el bonus associat al temps i es resta la penalització corresponent a cada detecció registrada.
+
+- GS-13: Guardat i consulta de les deu millors puntuacions al backend
+Atès que s'ha registrat puntuació de partides finalitzades al servidor quan se sol·licita el rànquing al backend aleshores el sistema retorna fins a deu entrades ordenades de major a menor puntuació.
+
+- GS-14: Transició entre pantalles d'inici, pausa i fi de partida
+Atès que l'aplicació es troba en un estat determinat del cicle de partida quan s'inicia el joc, es pausa o s'arriba a la condició de fi de partida aleshores el sistema mostra la pantalla corresponent d'inici, pausa o fi de partida.
