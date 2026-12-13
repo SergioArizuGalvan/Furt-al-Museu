@@ -21,3 +21,28 @@ export function dibuixarConeVisio(ctx, mapa, vigilant, midaCasella, rang) {
   ctx.restore();
   return caselles;
 }
+
+export function dibuixarOnaSoroll(ctx, soroll, ara, midaCasella) {
+  if (!soroll) {
+    return 0;
+  }
+
+  const transcorregut = Math.min(
+    1,
+    Math.max(0, (ara - soroll.inici) / soroll.duracio)
+  );
+  const centreX = (soroll.x + 0.5) * midaCasella;
+  const centreY = (soroll.y + 0.5) * midaCasella;
+  const radi = soroll.radi * midaCasella * (0.25 + 0.75 * transcorregut);
+
+  ctx.save();
+  ctx.globalAlpha = 1 - transcorregut;
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(centreX, centreY, radi, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  return radi;
+}

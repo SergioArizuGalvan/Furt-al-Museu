@@ -28,7 +28,7 @@ Objectiu: Ampliar el joc amb els estats SOSPITA, CERCA i RETORN del vigilant i e
 
 \- \[x] Tasca 2.1: Implementar els estats `SOSPITA`, `CERCA` i `RETORN` del vigilant i les seves transicions amb proves a `pytest`. (RF-10, GS-07, GS-08)
 \- \[x] Tasca 2.2: Dibuixar el con de visió visible de cada vigilant al tauler durant la partida i afegir proves. (RF-11, GS-09)
-\- \[ ] Tasca 2.3: Implementar el llançament de monedes amb la tecla `Espai`, l'ona de soroll i l'atracció dels vigilants dins del radi amb proves a `pytest`. (RF-12, GS-10)
+\- \[x] Tasca 2.3: Implementar el llançament de monedes amb la tecla `Espai`, l'ona de soroll i l'atracció dels vigilants dins del radi amb proves a `pytest`. (RF-12, GS-10)
 \- \[ ] Tasca 2.4: Configurar i carregar tres nivells de dificultat creixent i verificar-ne la progressió amb proves. (RF-13, GS-11)
 \- \[ ] Tasca 2.5: Actualitzar el càlcul de puntuació amb bonus per temps i penalització per cada detecció amb proves a `pytest`. (RF-14, RF-15, GS-12)
 \- \[ ] Tasca 2.6: Implementar la persistència i la consulta del rànquing Top 10 al backend Flask amb proves a `pytest`. (RF-16, GS-13)

@@ -21,12 +21,19 @@ export function calcularPuntuacio(obresRecollides, tempsSegons) {
   return obresRecollides * PUNTS_PER_OBRA + bonus;
 }
 
-export function obtenirDadesHud({ obresRecollides, totalObres, inici, ara }) {
+export function obtenirDadesHud({
+  obresRecollides,
+  totalObres,
+  inici,
+  ara,
+  monedes = 0,
+}) {
   const tempsSegons = calcularTempsTranscorregut(inici, ara);
   return {
     obres: `${obresRecollides}/${totalObres}`,
     temps: formatejarTemps(tempsSegons),
     punts: calcularPuntuacio(obresRecollides, tempsSegons),
+    monedes: String(monedes),
   };
 }
 
@@ -34,4 +41,7 @@ export function actualitzarHud(elements, dades) {
   elements.obres.textContent = dades.obres;
   elements.temps.textContent = dades.temps;
   elements.punts.textContent = dades.punts;
+  if (elements.monedes) {
+    elements.monedes.textContent = dades.monedes;
+  }
 }

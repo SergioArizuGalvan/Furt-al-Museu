@@ -22,9 +22,13 @@
         <span class="hud__etiqueta">Punts</span>
         <strong class="hud__valor hud__valor--punts" id="hud-punts">0</strong>
       </div>
+      <div class="hud__element">
+        <span class="hud__etiqueta">Monedes</span>
+        <strong class="hud__valor" id="hud-monedes">3</strong>
+      </div>
     </section>
     <canvas id="joc" width="600" height="440"></canvas>
-    <p class="controls">Mou-te amb les fletxes o les tecles WASD.</p>
+    <p class="controls">Mou-te amb les fletxes o WASD. Prem Espai per llançar una moneda.</p>
   </main>
   <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
