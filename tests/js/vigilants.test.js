@@ -29,7 +29,7 @@ const detecta = potDetectarJugador(mapa, vigilantProper, { x: 5, y: 1 });
 const persecucio = actualitzarVigilant(mapa, vigilantProper, { x: 5, y: 1 });
 
 const persecucioActiva = { ...persecucio, estat: ESTAT_PERSECUCIO };
-const retorn = actualitzarVigilant(mapa, persecucioActiva, { x: 100, y: 100 });
+const perdua = actualitzarVigilant(mapa, persecucioActiva, { x: 100, y: 100 });
 
 const resultats = {
   estatInicial: vigilantInicial.estat,
@@ -40,7 +40,8 @@ const resultats = {
   visioBloquejada: teLiniaVisio(mapa, { x: 3, y: 1 }, { x: 3, y: 3 }),
   estatPersecucio: persecucio.estat,
   posicioPersecucio: { x: persecucio.x, y: persecucio.y },
-  estatRetorn: retorn.estat,
+  estatPerdua: perdua.estat,
+  objectiuPerdua: perdua.objectiu,
   constants: { patrulla: ESTAT_PATRULLA, persecucio: ESTAT_PERSECUCIO },
 };
 

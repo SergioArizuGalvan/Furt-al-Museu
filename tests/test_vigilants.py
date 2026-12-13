@@ -23,8 +23,9 @@ def test_transicio_a_persecucio_gs04(resultats):
     assert resultats["posicioPersecucio"] == {"x": 2, "y": 1}
 
 
-def test_retorn_a_patrulla(resultats):
-    assert resultats["estatRetorn"] == "PATRULLA"
+def test_perdua_del_jugador_activa_sospita(resultats):
+    assert resultats["estatPerdua"] == "SOSPITA"
+    assert resultats["objectiuPerdua"] == {"x": 5, "y": 1}
 
 
 def test_constants_estats_vigilant(resultats):

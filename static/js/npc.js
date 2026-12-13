@@ -1,9 +1,20 @@
 import { esParet, esTransitable } from "./map.js";
 
 export const ESTAT_PATRULLA = "PATRULLA";
+export const ESTAT_SOSPITA = "SOSPITA";
 export const ESTAT_PERSECUCIO = "PERSECUCIÓ";
+export const ESTAT_CERCA = "CERCA";
+export const ESTAT_RETORN = "RETORN";
 
 export const RANG_DETECCIO = 5;
+export const PASSOS_CERCA = 3;
+
+const DIRECCIONS = [
+  { dx: 1, dy: 0 },
+  { dx: 0, dy: 1 },
+  { dx: -1, dy: 0 },
+  { dx: 0, dy: -1 },
+];
 
 export function crearVigilant(definicio) {
   const ruta = definicio.ruta.map((punt) => ({ x: punt.x, y: punt.y }));
@@ -16,6 +27,8 @@ export function crearVigilant(definicio) {
     indexRuta: 0,
     direccio: 1,
     estat: ESTAT_PATRULLA,
+    objectiu: null,
+    passosCerca: 0,
   };
 }
 
@@ -83,21 +96,121 @@ export function mourePatrulla(vigilant) {
   };
 }
 
-export function pasCapAlJugador(mapa, vigilant, jugador) {
-  const diferenciaX = jugador.x - vigilant.x;
-  const diferenciaY = jugador.y - vigilant.y;
+export function pasCapA(mapa, origen, desti) {
+  const diferenciaX = desti.x - origen.x;
+  const diferenciaY = desti.y - origen.y;
 
-  let desti;
-  if (Math.abs(diferenciaX) >= Math.abs(diferenciaY)) {
-    desti = { x: vigilant.x + Math.sign(diferenciaX), y: vigilant.y };
-  } else {
-    desti = { x: vigilant.x, y: vigilant.y + Math.sign(diferenciaY) };
+  const opcions =
+    Math.abs(diferenciaX) >= Math.abs(diferenciaY)
+      ? [
+          { x: origen.x + Math.sign(diferenciaX), y: origen.y },
+          { x: origen.x, y: origen.y + Math.sign(diferenciaY) },
+        ]
+      : [
+          { x: origen.x, y: origen.y + Math.sign(diferenciaY) },
+          { x: origen.x + Math.sign(diferenciaX), y: origen.y },
+        ];
+
+  for (const candidat of opcions) {
+    const esMateixaPosicio =
+      candidat.x === origen.x && candidat.y === origen.y;
+    if (!esMateixaPosicio && esTransitable(mapa, candidat.x, candidat.y)) {
+      return candidat;
+    }
   }
 
-  if (esTransitable(mapa, desti.x, desti.y)) {
-    return desti;
+  return { x: origen.x, y: origen.y };
+}
+
+export function pasCapAlJugador(mapa, vigilant, jugador) {
+  return pasCapA(mapa, vigilant, jugador);
+}
+
+export function pasExploracio(mapa, vigilant, passos = 0) {
+  const inici = passos % DIRECCIONS.length;
+  for (let i = 0; i < DIRECCIONS.length; i += 1) {
+    const direccio = DIRECCIONS[(inici + i) % DIRECCIONS.length];
+    const desti = {
+      x: vigilant.x + direccio.dx,
+      y: vigilant.y + direccio.dy,
+    };
+    if (esTransitable(mapa, desti.x, desti.y)) {
+      return desti;
+    }
   }
   return { x: vigilant.x, y: vigilant.y };
+}
+
+export function activarSospita(
+  vigilant,
+  posicio = { x: vigilant.x, y: vigilant.y }
+) {
+  return {
+    ...vigilant,
+    estat: ESTAT_SOSPITA,
+    objectiu: { x: posicio.x, y: posicio.y },
+    passosCerca: 0,
+  };
+}
+
+function iniciarSospita(vigilant) {
+  const objectiu = vigilant.objectiu ?? { x: vigilant.x, y: vigilant.y };
+  return {
+    ...vigilant,
+    estat: ESTAT_SOSPITA,
+    objectiu: { x: objectiu.x, y: objectiu.y },
+    passosCerca: 0,
+  };
+}
+
+function actualitzarSospita(mapa, vigilant) {
+  const objectiu = vigilant.objectiu ?? { x: vigilant.x, y: vigilant.y };
+
+  if (vigilant.x === objectiu.x && vigilant.y === objectiu.y) {
+    return { ...vigilant, estat: ESTAT_CERCA, passosCerca: 0 };
+  }
+
+  const desti = pasCapA(mapa, vigilant, objectiu);
+  return { ...vigilant, x: desti.x, y: desti.y, estat: ESTAT_SOSPITA };
+}
+
+function actualitzarCerca(mapa, vigilant) {
+  const passos = (vigilant.passosCerca ?? 0) + 1;
+
+  if (passos >= PASSOS_CERCA) {
+    const puntRuta = vigilant.ruta[vigilant.indexRuta] ?? vigilant.ruta[0];
+    return {
+      ...vigilant,
+      estat: ESTAT_RETORN,
+      objectiu: { x: puntRuta.x, y: puntRuta.y },
+      passosCerca: passos,
+    };
+  }
+
+  const desti = pasExploracio(mapa, vigilant, passos);
+  return {
+    ...vigilant,
+    x: desti.x,
+    y: desti.y,
+    estat: ESTAT_CERCA,
+    passosCerca: passos,
+  };
+}
+
+function actualitzarRetorn(mapa, vigilant) {
+  const puntRuta = vigilant.ruta[vigilant.indexRuta] ?? vigilant.ruta[0];
+
+  if (vigilant.x === puntRuta.x && vigilant.y === puntRuta.y) {
+    return {
+      ...vigilant,
+      estat: ESTAT_PATRULLA,
+      objectiu: null,
+      passosCerca: 0,
+    };
+  }
+
+  const desti = pasCapA(mapa, vigilant, puntRuta);
+  return { ...vigilant, x: desti.x, y: desti.y, estat: ESTAT_RETORN };
 }
 
 export function actualitzarVigilant(mapa, vigilant, jugador, rang = RANG_DETECCIO) {
@@ -110,12 +223,26 @@ export function actualitzarVigilant(mapa, vigilant, jugador, rang = RANG_DETECCI
       x: desti.x,
       y: desti.y,
       estat: ESTAT_PERSECUCIO,
+      objectiu: { x: jugador.x, y: jugador.y },
+      passosCerca: 0,
     };
   }
 
-  if (vigilant.estat === ESTAT_PERSECUCIO) {
-    return { ...mourePatrulla(vigilant), estat: ESTAT_PATRULLA };
+  switch (vigilant.estat) {
+    case ESTAT_PERSECUCIO:
+      return iniciarSospita(vigilant);
+    case ESTAT_SOSPITA:
+      return actualitzarSospita(mapa, vigilant);
+    case ESTAT_CERCA:
+      return actualitzarCerca(mapa, vigilant);
+    case ESTAT_RETORN:
+      return actualitzarRetorn(mapa, vigilant);
+    default:
+      return {
+        ...mourePatrulla(vigilant),
+        estat: ESTAT_PATRULLA,
+        objectiu: null,
+        passosCerca: 0,
+      };
   }
-
-  return { ...mourePatrulla(vigilant), estat: ESTAT_PATRULLA };
 }
