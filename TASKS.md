@@ -19,5 +19,5 @@ Objectiu: Disposar d'un nivell jugable amb moviment i col·lisions, obres i sort
 
 \- \[x] Tasca 1.7: Crear fitxers de proves a `tests/` amb `pytest` per verificar la lògica pura del joc (moviment i col·lisions, recollida d'obres, victòria/derrota i estats PATRULLA/PERSECUCIÓ dels vigilants) i deixar la suite preparada per executar amb `python3 -m pytest`. (Requisits RF-01, RF-02, RF-03, RF-04, RF-05 i RF-06, escenaris GS-01, GS-02, GS-03 i GS-04)
 
-\- \[ ] Tasca 1.8: Garantir la seguretat a l'inici de la partida per evitar la derrota immediata per despiste inicial i afegir proves amb `pytest`. (RF-09, GS-06)
+\- \[x] Tasca 1.8: Garantir la seguretat a l'inici de la partida per evitar la derrota immediata per despiste inicial i afegir proves amb `pytest`. (RF-09, GS-06)
 

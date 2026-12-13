@@ -57,4 +57,4 @@ Atès que un vigilant està en estat PATRULLA seguint la seva ruta fixa quan el 
 Atès que existeix el fitxer JSON del nivell i dades de partida per puntuar quan es consulten els endpoints Flask corresponents aleshores el servidor retorna el nivell en JSON i la puntuació calculada.
 
 - GS-06: Inici segur sense derrota immediata
-Atès que la partida s'acaba d'iniciar o reiniciar i el jugador encara no s'ha mogut o triga uns instants a actuar quan es comprova l'estat inicial i l'actuació dels vigilants aleshores no es produeix una derrota immediata a l'arrencada i el jugador disposa d'un marge inicial per començar a jugar.
+Atès que la partida s'acaba d'iniciar i el jugador encara no s'ha mogut o triga uns instants a actuar quan es comprova l'estat inicial i l'actuació dels vigilants aleshores no es produeix una derrota immediata a l'arrencada i el jugador disposa d'un marge inicial per començar a jugar.

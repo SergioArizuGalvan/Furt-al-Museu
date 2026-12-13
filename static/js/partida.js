@@ -2,6 +2,15 @@ export const ESTAT_JUGANT = "JUGANT";
 export const ESTAT_VICTORIA = "VICTORIA";
 export const ESTAT_DERROTA = "DERROTA";
 
+export const DURADA_GRACIA_INICIAL_MS = 2000;
+
+export function hiHaPeriodeGracia(inici, ara, durada = DURADA_GRACIA_INICIAL_MS) {
+  if (!Number.isFinite(inici) || !Number.isFinite(ara)) {
+    return false;
+  }
+  return ara - inici < durada;
+}
+
 export function mateixaCasella(a, b) {
   return a.x === b.x && a.y === b.y;
 }
@@ -21,8 +30,16 @@ export function hiHaContacteAmbAlgunVigilant(jugador, vigilants, rang = 0) {
   return vigilants.some((vigilant) => hiHaContacte(jugador, vigilant, rang));
 }
 
-export function avaluarFiPartida(jugador, obresPendents, sortida, vigilants) {
-  if (hiHaContacteAmbAlgunVigilant(jugador, vigilants)) {
+export function avaluarFiPartida(
+  jugador,
+  obresPendents,
+  sortida,
+  vigilants,
+  opcions = {}
+) {
+  const { periodeGracia = false } = opcions;
+
+  if (!periodeGracia && hiHaContacteAmbAlgunVigilant(jugador, vigilants)) {
     return ESTAT_DERROTA;
   }
   if (obresPendents.length === 0 && mateixaCasella(jugador, sortida)) {

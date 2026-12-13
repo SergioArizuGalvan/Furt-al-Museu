@@ -3,6 +3,7 @@ import { crearJugador, moureJugador } from "./player.js";
 import {
   recollirObres,
   avaluarFiPartida,
+  hiHaPeriodeGracia,
   ESTAT_JUGANT,
   ESTAT_VICTORIA,
   ESTAT_DERROTA,
@@ -131,11 +132,13 @@ function actualitzarVigilants(ara) {
 }
 
 function comprovarFiPartida(ara) {
+  const periodeGracia = hiHaPeriodeGracia(estatPartida.inici, ara);
   const estat = avaluarFiPartida(
     estatPartida.jugador,
     estatPartida.obresPendents,
     estatPartida.sortida,
-    estatPartida.vigilants
+    estatPartida.vigilants,
+    { periodeGracia }
   );
   if (estat !== ESTAT_JUGANT && estatPartida.estat === ESTAT_JUGANT) {
     estatPartida.instantFi = ara;
@@ -235,7 +238,9 @@ function dibuixar() {
 function buclePrincipal(ara) {
   if (estatPartida.estat === ESTAT_JUGANT) {
     actualitzarJugador(ara);
-    actualitzarVigilants(ara);
+    if (!hiHaPeriodeGracia(estatPartida.inici, ara)) {
+      actualitzarVigilants(ara);
+    }
   }
   actualitzarHudPartida(ara);
   dibuixar();
