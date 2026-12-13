@@ -1,7 +1,7 @@
 import json
 import os
 
-from flask import Flask, abort, jsonify, request
+from flask import Flask, abort, jsonify, render_template, request
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -29,6 +29,11 @@ def calcular_puntuacio(obres_recollides, total_obres, temps_segons):
     """
     bonus_temps = max(0, TEMPS_MAXIM_BONUS - int(temps_segons))
     return obres_recollides * PUNTS_PER_OBRA + bonus_temps
+
+
+@app.get("/")
+def index():
+    return render_template("index.html")
 
 
 @app.get("/api/nivell/<int:nivell_id>")
