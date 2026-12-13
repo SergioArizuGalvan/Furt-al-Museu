@@ -12,6 +12,7 @@ import {
   actualitzarVigilant,
   ESTAT_PERSECUCIO,
 } from "./npc.js";
+import { obtenirDadesHud, actualitzarHud } from "./hud.js";
 
 const MIDA_CASELLA = 40;
 const INTERVAL_MOVIMENT_JUGADOR = 130;
@@ -19,6 +20,12 @@ const INTERVAL_MOVIMENT_VIGILANT = 420;
 
 const canvas = document.getElementById("joc");
 const ctx = canvas.getContext("2d");
+
+const elementsHud = {
+  obres: document.getElementById("hud-obres"),
+  temps: document.getElementById("hud-temps"),
+  punts: document.getElementById("hud-punts"),
+};
 
 const estatPartida = {
   mapa: [],
@@ -29,6 +36,7 @@ const estatPartida = {
   vigilants: [],
   estat: ESTAT_JUGANT,
   inici: 0,
+  instantFi: null,
   últimMovimentJugador: 0,
   últimMovimentVigilants: 0,
   teclesPremudes: new Set(),
@@ -47,6 +55,7 @@ const TECLES_VALIDES = new Set([
 
 function reiniciarTemps() {
   estatPartida.inici = performance.now();
+  estatPartida.instantFi = null;
   estatPartida.últimMovimentJugador = 0;
   estatPartida.últimMovimentVigilants = 0;
 }
@@ -106,7 +115,7 @@ function actualitzarJugador(ara) {
     estatPartida.obresPendents
   );
   estatPartida.últimMovimentJugador = ara;
-  comprovarFiPartida();
+  comprovarFiPartida(ara);
 }
 
 function actualitzarVigilants(ara) {
@@ -118,16 +127,32 @@ function actualitzarVigilants(ara) {
     actualitzarVigilant(estatPartida.mapa, vigilant, estatPartida.jugador)
   );
   estatPartida.últimMovimentVigilants = ara;
-  comprovarFiPartida();
+  comprovarFiPartida(ara);
 }
 
-function comprovarFiPartida() {
-  estatPartida.estat = avaluarFiPartida(
+function comprovarFiPartida(ara) {
+  const estat = avaluarFiPartida(
     estatPartida.jugador,
     estatPartida.obresPendents,
     estatPartida.sortida,
     estatPartida.vigilants
   );
+  if (estat !== ESTAT_JUGANT && estatPartida.estat === ESTAT_JUGANT) {
+    estatPartida.instantFi = ara;
+  }
+  estatPartida.estat = estat;
+}
+
+function actualitzarHudPartida(ara) {
+  const instant = estatPartida.instantFi ?? ara;
+  const dades = obtenirDadesHud({
+    obresRecollides:
+      estatPartida.obresInicials - estatPartida.obresPendents.length,
+    totalObres: estatPartida.obresInicials,
+    inici: estatPartida.inici,
+    ara: instant,
+  });
+  actualitzarHud(elementsHud, dades);
 }
 
 function dibuixarMapa() {
@@ -212,6 +237,7 @@ function buclePrincipal(ara) {
     actualitzarJugador(ara);
     actualitzarVigilants(ara);
   }
+  actualitzarHudPartida(ara);
   dibuixar();
   requestAnimationFrame(buclePrincipal);
 }

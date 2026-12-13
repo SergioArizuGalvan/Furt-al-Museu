@@ -1,0 +1,37 @@
+export const PUNTS_PER_OBRA = 100;
+export const TEMPS_MAXIM_BONUS = 120;
+
+export function calcularTempsTranscorregut(inici, ara) {
+  if (!Number.isFinite(inici) || !Number.isFinite(ara) || ara <= inici) {
+    return 0;
+  }
+  return (ara - inici) / 1000;
+}
+
+export function formatejarTemps(tempsSegons) {
+  const total = Math.max(0, Math.floor(tempsSegons));
+  const minuts = String(Math.floor(total / 60)).padStart(2, "0");
+  const segons = String(total % 60).padStart(2, "0");
+  return `${minuts}:${segons}`;
+}
+
+export function calcularPuntuacio(obresRecollides, tempsSegons) {
+  const temps = Math.max(0, Math.floor(tempsSegons));
+  const bonus = Math.max(0, TEMPS_MAXIM_BONUS - temps);
+  return obresRecollides * PUNTS_PER_OBRA + bonus;
+}
+
+export function obtenirDadesHud({ obresRecollides, totalObres, inici, ara }) {
+  const tempsSegons = calcularTempsTranscorregut(inici, ara);
+  return {
+    obres: `${obresRecollides}/${totalObres}`,
+    temps: formatejarTemps(tempsSegons),
+    punts: calcularPuntuacio(obresRecollides, tempsSegons),
+  };
+}
+
+export function actualitzarHud(elements, dades) {
+  elements.obres.textContent = dades.obres;
+  elements.temps.textContent = dades.temps;
+  elements.punts.textContent = dades.punts;
+}

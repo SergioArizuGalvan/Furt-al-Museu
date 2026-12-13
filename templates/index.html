@@ -4,9 +4,28 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Furt al Museu</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
 </head>
 <body>
-  <canvas id="joc" width="600" height="440"></canvas>
+  <main class="joc">
+    <h1 class="joc__titol">Furt al Museu</h1>
+    <section class="hud" aria-label="Informació de la partida">
+      <div class="hud__element">
+        <span class="hud__etiqueta">Obres</span>
+        <strong class="hud__valor" id="hud-obres">0/0</strong>
+      </div>
+      <div class="hud__element">
+        <span class="hud__etiqueta">Temps</span>
+        <strong class="hud__valor" id="hud-temps">00:00</strong>
+      </div>
+      <div class="hud__element">
+        <span class="hud__etiqueta">Punts</span>
+        <strong class="hud__valor hud__valor--punts" id="hud-punts">0</strong>
+      </div>
+    </section>
+    <canvas id="joc" width="600" height="440"></canvas>
+    <p class="controls">Mou-te amb les fletxes o les tecles WASD.</p>
+  </main>
   <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
 </html>
