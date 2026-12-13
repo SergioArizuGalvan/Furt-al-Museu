@@ -1,5 +1,6 @@
 export const PUNTS_PER_OBRA = 100;
 export const TEMPS_MAXIM_BONUS = 120;
+export const PENALITZACIO_PER_DETECCIO = 50;
 
 export function calcularTempsTranscorregut(inici, ara) {
   if (!Number.isFinite(inici) || !Number.isFinite(ara) || ara <= inici) {
@@ -15,10 +16,16 @@ export function formatejarTemps(tempsSegons) {
   return `${minuts}:${segons}`;
 }
 
-export function calcularPuntuacio(obresRecollides, tempsSegons) {
+export function calcularPuntuacio(
+  obresRecollides,
+  tempsSegons,
+  deteccions = 0
+) {
   const temps = Math.max(0, Math.floor(tempsSegons));
   const bonus = Math.max(0, TEMPS_MAXIM_BONUS - temps);
-  return obresRecollides * PUNTS_PER_OBRA + bonus;
+  const penalitzacio =
+    Math.max(0, Math.floor(deteccions)) * PENALITZACIO_PER_DETECCIO;
+  return Math.max(0, obresRecollides * PUNTS_PER_OBRA + bonus - penalitzacio);
 }
 
 export function obtenirDadesHud({
@@ -27,12 +34,13 @@ export function obtenirDadesHud({
   inici,
   ara,
   monedes = 0,
+  deteccions = 0,
 }) {
   const tempsSegons = calcularTempsTranscorregut(inici, ara);
   return {
     obres: `${obresRecollides}/${totalObres}`,
     temps: formatejarTemps(tempsSegons),
-    punts: calcularPuntuacio(obresRecollides, tempsSegons),
+    punts: calcularPuntuacio(obresRecollides, tempsSegons, deteccions),
     monedes: String(monedes),
   };
 }

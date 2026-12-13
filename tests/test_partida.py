@@ -26,6 +26,15 @@ def test_derrota_per_contacte_gs03(resultats):
     assert resultats["prioritatDerrota"] == "DERROTA"
 
 
+def test_comptatge_de_deteccions(resultats):
+    assert resultats["deteccions"] == {
+        "nova": 1,
+        "mantinguda": 0,
+        "senseDeteccio": 0,
+        "multiple": 2,
+    }
+
+
 def test_constants_estat_partida(resultats):
     assert resultats["constants"] == {
         "jugant": "JUGANT",

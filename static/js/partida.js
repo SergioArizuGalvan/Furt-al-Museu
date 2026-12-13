@@ -1,3 +1,5 @@
+import { ESTAT_PERSECUCIO } from "./npc.js";
+
 export const ESTAT_JUGANT = "JUGANT";
 export const ESTAT_VICTORIA = "VICTORIA";
 export const ESTAT_DERROTA = "DERROTA";
@@ -28,6 +30,19 @@ export function hiHaContacte(jugador, vigilant, rang = 0) {
 
 export function hiHaContacteAmbAlgunVigilant(jugador, vigilants, rang = 0) {
   return vigilants.some((vigilant) => hiHaContacte(jugador, vigilant, rang));
+}
+
+export function comptarDeteccions(vigilantsAnteriors, vigilantsActuals) {
+  const idsPerseguint = new Set(
+    vigilantsActuals
+      .filter((vigilant) => vigilant.estat === ESTAT_PERSECUCIO)
+      .map((vigilant) => vigilant.id)
+  );
+
+  return vigilantsAnteriors.filter(
+    (vigilant) =>
+      vigilant.estat !== ESTAT_PERSECUCIO && idsPerseguint.has(vigilant.id)
+  ).length;
 }
 
 export function avaluarFiPartida(

@@ -8,6 +8,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 PUNTS_PER_OBRA = 100
 TEMPS_MAXIM_BONUS = 120
+PENALITZACIO_PER_DETECCIO = 50
 
 app = Flask(__name__)
 app.config["NIVELLS_DIR"] = os.path.join(BASE_DIR, "data", "levels")
@@ -22,14 +23,25 @@ def carregar_nivell(nivell_id):
         return json.load(fitxer)
 
 
-def calcular_puntuacio(obres_recollides, total_obres, temps_segons):
+def calcular_puntuacio(
+    obres_recollides,
+    total_obres,
+    temps_segons,
+    deteccions=0,
+):
     """Calcula la puntuació d'una partida de forma pura.
 
-    Es donen 100 punts per cada obra recollida i un bonus de temps que
-    disminueix a mesura que avança el rellotge (fins a 120 segons).
+    Es donen 100 punts per cada obra recollida, un bonus de temps que
+    disminueix a mesura que avança el rellotge (fins a 120 segons) i es
+    resten 50 punts per cada detecció. La puntuació no baixa de zero.
     """
     bonus_temps = max(0, TEMPS_MAXIM_BONUS - int(temps_segons))
-    return obres_recollides * PUNTS_PER_OBRA + bonus_temps
+    punts = (
+        obres_recollides * PUNTS_PER_OBRA
+        + bonus_temps
+        - deteccions * PENALITZACIO_PER_DETECCIO
+    )
+    return max(0, punts)
 
 
 @app.get("/")
@@ -77,6 +89,7 @@ def puntuar_partida():
     obres_recollides = dades["obres_recollides"]
     total_obres = dades["total_obres"]
     temps_segons = dades["temps_segons"]
+    deteccions = dades.get("deteccions", 0)
 
     if not all(
         isinstance(valor, (int, float)) and not isinstance(valor, bool)
@@ -84,18 +97,35 @@ def puntuar_partida():
     ):
         abort(400, description="Els camps han de ser numèrics")
 
+    if (
+        not isinstance(deteccions, int)
+        or isinstance(deteccions, bool)
+        or deteccions < 0
+    ):
+        abort(400, description="Les deteccions han de ser un enter no negatiu")
+
     if obres_recollides < 0 or total_obres < 0 or temps_segons < 0:
         abort(400, description="Els camps no poden ser negatius")
 
     if obres_recollides > total_obres:
         abort(400, description="Les obres recollides no poden superar el total")
 
-    punts = calcular_puntuacio(obres_recollides, total_obres, temps_segons)
+    bonus_temps = max(0, TEMPS_MAXIM_BONUS - int(temps_segons))
+    penalitzacio = deteccions * PENALITZACIO_PER_DETECCIO
+    punts = calcular_puntuacio(
+        obres_recollides,
+        total_obres,
+        temps_segons,
+        deteccions,
+    )
     return jsonify(
         {
             "obres_recollides": obres_recollides,
             "total_obres": total_obres,
             "temps_segons": temps_segons,
+            "deteccions": deteccions,
+            "bonus_temps": bonus_temps,
+            "penalitzacio": penalitzacio,
             "puntuacio": punts,
         }
     )

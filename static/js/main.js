@@ -3,6 +3,7 @@ import { crearJugador, moureJugador, obtenirDesplacament } from "./player.js";
 import {
   recollirObres,
   avaluarFiPartida,
+  comptarDeteccions,
   hiHaPeriodeGracia,
   ESTAT_JUGANT,
   ESTAT_VICTORIA,
@@ -52,6 +53,7 @@ const estatPartida = {
   vigilants: [],
   monedes: MONEDES_INICIALS,
   soroll: null,
+  deteccions: 0,
   direccioJugador: { dx: 1, dy: 0 },
   estat: ESTAT_JUGANT,
   inici: 0,
@@ -111,6 +113,7 @@ async function carregarPartida() {
   estatPartida.vigilants = nivell.vigilants.map(crearVigilant);
   estatPartida.monedes = estatPartida.parametres.monedes;
   estatPartida.soroll = null;
+  estatPartida.deteccions = 0;
   estatPartida.direccioJugador = { dx: 1, dy: 0 };
   estatPartida.estat = ESTAT_JUGANT;
 
@@ -170,7 +173,8 @@ function actualitzarVigilants(ara) {
     return;
   }
 
-  estatPartida.vigilants = estatPartida.vigilants.map((vigilant) =>
+  const vigilantsAnteriors = estatPartida.vigilants;
+  const vigilantsActuals = vigilantsAnteriors.map((vigilant) =>
     actualitzarVigilant(
       estatPartida.mapa,
       vigilant,
@@ -178,6 +182,11 @@ function actualitzarVigilants(ara) {
       estatPartida.parametres.rangDeteccio
     )
   );
+  estatPartida.deteccions += comptarDeteccions(
+    vigilantsAnteriors,
+    vigilantsActuals
+  );
+  estatPartida.vigilants = vigilantsActuals;
   estatPartida.últimMovimentVigilants = ara;
   comprovarFiPartida(ara);
 }
@@ -230,6 +239,7 @@ function actualitzarHudPartida(ara) {
     inici: estatPartida.inici,
     ara: instant,
     monedes: estatPartida.monedes,
+    deteccions: estatPartida.deteccions,
   });
   actualitzarHud(elementsHud, dades);
 }
