@@ -1,6 +1,12 @@
 {
   "id": 1,
   "nom": "Sala Principal del Museu",
+  "dificultat": 1,
+  "parametres": {
+    "rang_deteccio": 4,
+    "interval_vigilants_ms": 520,
+    "monedes": 4
+  },
   "ample": 15,
   "alt": 11,
   "mapa": [

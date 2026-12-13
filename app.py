@@ -1,3 +1,4 @@
+import glob
 import json
 import os
 
@@ -34,6 +35,25 @@ def calcular_puntuacio(obres_recollides, total_obres, temps_segons):
 @app.get("/")
 def index():
     return render_template("index.html")
+
+
+@app.get("/api/nivells")
+def llistar_nivells():
+    patro = os.path.join(app.config["NIVELLS_DIR"], "level_*.json")
+    resum = []
+    for ruta in glob.glob(patro):
+        with open(ruta, encoding="utf-8") as fitxer:
+            dades = json.load(fitxer)
+        resum.append(
+            {
+                "id": dades["id"],
+                "nom": dades["nom"],
+                "dificultat": dades.get("dificultat"),
+                "parametres": dades.get("parametres", {}),
+            }
+        )
+    resum.sort(key=lambda nivell: nivell["id"])
+    return jsonify(resum)
 
 
 @app.get("/api/nivell/<int:nivell_id>")

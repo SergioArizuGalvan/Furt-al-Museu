@@ -12,6 +12,7 @@ import {
   crearVigilant,
   actualitzarVigilant,
   ESTAT_PERSECUCIO,
+  RANG_DETECCIO,
 } from "./npc.js";
 import { obtenirDadesHud, actualitzarHud } from "./hud.js";
 import { dibuixarConeVisio, dibuixarOnaSoroll } from "./dibuix.js";
@@ -37,6 +38,12 @@ const elementsHud = {
 };
 
 const estatPartida = {
+  nivellId: 1,
+  parametres: {
+    rangDeteccio: RANG_DETECCIO,
+    intervalVigilants: INTERVAL_MOVIMENT_VIGILANT,
+    monedes: MONEDES_INICIALS,
+  },
   mapa: [],
   jugador: null,
   obresPendents: [],
@@ -72,9 +79,26 @@ function reiniciarTemps() {
   estatPartida.últimMovimentVigilants = 0;
 }
 
+function obtenirNivellInicial() {
+  const parametres = new URLSearchParams(window.location.search);
+  const valor = Number.parseInt(parametres.get("nivell") ?? "1", 10);
+  return Number.isInteger(valor) && valor > 0 ? valor : 1;
+}
+
 async function carregarPartida() {
-  const resposta = await fetch("/api/nivell/1");
+  const nivellId = obtenirNivellInicial();
+  const resposta = await fetch(`/api/nivell/${nivellId}`);
   const nivell = await resposta.json();
+
+  estatPartida.nivellId = nivell.id;
+  const parametresNivell = nivell.parametres ?? {};
+  estatPartida.parametres = {
+    rangDeteccio: parametresNivell.rang_deteccio ?? RANG_DETECCIO,
+    intervalVigilants:
+      parametresNivell.interval_vigilants_ms ?? INTERVAL_MOVIMENT_VIGILANT,
+    monedes: parametresNivell.monedes ?? MONEDES_INICIALS,
+  };
+  document.title = `Furt al Museu - ${nivell.nom}`;
 
   estatPartida.mapa = nivell.mapa;
   estatPartida.jugador = crearJugador(
@@ -85,7 +109,7 @@ async function carregarPartida() {
   estatPartida.obresInicials = nivell.obres.length;
   estatPartida.sortida = { ...nivell.sortida };
   estatPartida.vigilants = nivell.vigilants.map(crearVigilant);
-  estatPartida.monedes = MONEDES_INICIALS;
+  estatPartida.monedes = estatPartida.parametres.monedes;
   estatPartida.soroll = null;
   estatPartida.direccioJugador = { dx: 1, dy: 0 };
   estatPartida.estat = ESTAT_JUGANT;
@@ -139,12 +163,20 @@ function actualitzarJugador(ara) {
 }
 
 function actualitzarVigilants(ara) {
-  if (ara - estatPartida.últimMovimentVigilants < INTERVAL_MOVIMENT_VIGILANT) {
+  if (
+    ara - estatPartida.últimMovimentVigilants <
+    estatPartida.parametres.intervalVigilants
+  ) {
     return;
   }
 
   estatPartida.vigilants = estatPartida.vigilants.map((vigilant) =>
-    actualitzarVigilant(estatPartida.mapa, vigilant, estatPartida.jugador)
+    actualitzarVigilant(
+      estatPartida.mapa,
+      vigilant,
+      estatPartida.jugador,
+      estatPartida.parametres.rangDeteccio
+    )
   );
   estatPartida.últimMovimentVigilants = ara;
   comprovarFiPartida(ara);
