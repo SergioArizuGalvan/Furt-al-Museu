@@ -10,7 +10,7 @@ Objectiu: Disposar d'un nivell jugable amb moviment i col·lisions, obres i sort
 
 \### Tasques d'Execució:
 
-\- \[ ] Tasca 1.1: Crear estructura de directoris (`templates/`, `static/js/`, `static/css/`, `data/levels/`, `tests/`), `app.py` i fitxer JSON del nivell 1 inicial. (Requisits RF-07)
+\- \[x] Tasca 1.1: Crear estructura de directoris (`templates/`, `static/js/`, `static/css/`, `data/levels/`, `tests/`), `app.py` i fitxer JSON del nivell 1 inicial. (Requisits RF-07)
 \- \[ ] Tasca 1.2: Implementar endpoints de Flask per obtenir el JSON del nivell i calcular la puntuació. (Requisits RF-07, escenari GS-05)
 \- \[ ] Tasca 1.3: Implementar lògica pura del mapa, moviment del jugador (fletxes/WASD) i col·lisions contra parets en mòduls JS. (Requisits RF-01 i RF-02, escenari GS-01)
 \- \[ ] Tasca 1.4: Implementar recollida d'obres d'art, casella de sortida i condicions de victòria i derrota per contacte amb vigilant. (Requisits RF-03, RF-04 i RF-05, escenaris GS-02 i GS-03)
