@@ -32,4 +32,4 @@ Objectiu: Ampliar el joc amb els estats SOSPITA, CERCA i RETORN del vigilant i e
 \- \[x] Tasca 2.4: Configurar i carregar tres nivells de dificultat creixent i verificar-ne la progressió amb proves. (RF-13, GS-11)
 \- \[x] Tasca 2.5: Actualitzar el càlcul de puntuació amb bonus per temps i penalització per cada detecció amb proves a `pytest`. (RF-14, RF-15, GS-12)
 \- \[x] Tasca 2.6: Implementar la persistència i la consulta del rànquing Top 10 al backend Flask amb proves a `pytest`. (RF-16, GS-13)
-\- \[ ] Tasca 2.7: Implementar les pantalles d'inici, pausa i fi de partida segons l'estat de la sessió i verificar el flux complet. (RF-17, GS-14)
+\- \[x] Tasca 2.7: Implementar les pantalles d'inici, pausa i fi de partida segons l'estat de la sessió i verificar el flux complet. (RF-17, GS-14)

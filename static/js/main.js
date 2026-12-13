@@ -16,6 +16,13 @@ import {
   RANG_DETECCIO,
 } from "./npc.js";
 import { obtenirDadesHud, actualitzarHud } from "./hud.js";
+import {
+  PANTALLA_INICI,
+  PANTALLA_JOC,
+  PANTALLA_PAUSA,
+  PANTALLA_FI,
+  transicionarPantalla,
+} from "./pantalles.js";
 import { dibuixarConeVisio, dibuixarOnaSoroll } from "./dibuix.js";
 import {
   MONEDES_INICIALS,
@@ -27,6 +34,7 @@ import {
 const MIDA_CASELLA = 40;
 const INTERVAL_MOVIMENT_JUGADOR = 130;
 const INTERVAL_MOVIMENT_VIGILANT = 420;
+const NIVELL_MAXIM = 3;
 
 const canvas = document.getElementById("joc");
 const ctx = canvas.getContext("2d");
@@ -38,8 +46,32 @@ const elementsHud = {
   monedes: document.getElementById("hud-monedes"),
 };
 
+const elementsPantalles = {
+  contenidor: document.getElementById("pantalles"),
+  inici: document.getElementById("pantalla-inici"),
+  pausa: document.getElementById("pantalla-pausa"),
+  fi: document.getElementById("pantalla-fi"),
+  selectorNivells: document.getElementById("selector-nivells"),
+  detallNivell: document.getElementById("detall-nivell"),
+  botoIniciar: document.getElementById("boto-iniciar"),
+  botoReprendre: document.getElementById("boto-reprendre"),
+  botoReiniciarPausa: document.getElementById("boto-reiniciar-pausa"),
+  botoIniciPausa: document.getElementById("boto-inici-pausa"),
+  botoReiniciarFi: document.getElementById("boto-reiniciar-fi"),
+  botoSeguent: document.getElementById("boto-seguent"),
+  botoIniciFi: document.getElementById("boto-inici-fi"),
+  etiquetaFi: document.getElementById("etiqueta-fi"),
+  titolFi: document.getElementById("titol-fi"),
+  textFi: document.getElementById("text-fi"),
+  fiObres: document.getElementById("fi-obres"),
+  fiTemps: document.getElementById("fi-temps"),
+  fiDeteccions: document.getElementById("fi-deteccions"),
+  fiPunts: document.getElementById("fi-punts"),
+};
+
 const estatPartida = {
   nivellId: 1,
+  nomNivell: "",
   parametres: {
     rangDeteccio: RANG_DETECCIO,
     intervalVigilants: INTERVAL_MOVIMENT_VIGILANT,
@@ -56,12 +88,16 @@ const estatPartida = {
   deteccions: 0,
   direccioJugador: { dx: 1, dy: 0 },
   estat: ESTAT_JUGANT,
+  pantalla: PANTALLA_INICI,
   inici: 0,
   instantFi: null,
+  iniciPausa: null,
   últimMovimentJugador: 0,
   últimMovimentVigilants: 0,
   teclesPremudes: new Set(),
 };
+
+let bucleIniciat = false;
 
 const TECLES_VALIDES = new Set([
   "ArrowUp",
@@ -74,54 +110,190 @@ const TECLES_VALIDES = new Set([
   "d",
 ]);
 
-function reiniciarTemps() {
-  estatPartida.inici = performance.now();
-  estatPartida.instantFi = null;
-  estatPartida.últimMovimentJugador = 0;
-  estatPartida.últimMovimentVigilants = 0;
+function reiniciarTemps({ congelat = false } = {}) {
+  const ara = performance.now();
+  estatPartida.inici = ara;
+  estatPartida.instantFi = congelat ? ara : null;
+  estatPartida.iniciPausa = null;
+  estatPartida.últimMovimentJugador = ara;
+  estatPartida.últimMovimentVigilants = ara;
 }
 
 function obtenirNivellInicial() {
   const parametres = new URLSearchParams(window.location.search);
   const valor = Number.parseInt(parametres.get("nivell") ?? "1", 10);
-  return Number.isInteger(valor) && valor > 0 ? valor : 1;
+  return Number.isInteger(valor) && valor > 0
+    ? Math.min(valor, NIVELL_MAXIM)
+    : 1;
 }
 
-async function carregarPartida() {
-  const nivellId = obtenirNivellInicial();
-  const resposta = await fetch(`/api/nivell/${nivellId}`);
-  const nivell = await resposta.json();
-
-  estatPartida.nivellId = nivell.id;
-  const parametresNivell = nivell.parametres ?? {};
-  estatPartida.parametres = {
-    rangDeteccio: parametresNivell.rang_deteccio ?? RANG_DETECCIO,
-    intervalVigilants:
-      parametresNivell.interval_vigilants_ms ?? INTERVAL_MOVIMENT_VIGILANT,
-    monedes: parametresNivell.monedes ?? MONEDES_INICIALS,
-  };
-  document.title = `Furt al Museu - ${nivell.nom}`;
-
-  estatPartida.mapa = nivell.mapa;
-  estatPartida.jugador = crearJugador(
-    nivell.inici_jugador.x,
-    nivell.inici_jugador.y
+function actualitzarSelectorNivell(nivellId) {
+  const botons = elementsPantalles.selectorNivells.querySelectorAll(
+    "[data-nivell]"
   );
-  estatPartida.obresPendents = nivell.obres.map((obra) => ({ ...obra }));
-  estatPartida.obresInicials = nivell.obres.length;
-  estatPartida.sortida = { ...nivell.sortida };
-  estatPartida.vigilants = nivell.vigilants.map(crearVigilant);
-  estatPartida.monedes = estatPartida.parametres.monedes;
-  estatPartida.soroll = null;
-  estatPartida.deteccions = 0;
-  estatPartida.direccioJugador = { dx: 1, dy: 0 };
-  estatPartida.estat = ESTAT_JUGANT;
+  for (const boto of botons) {
+    const actiu = Number(boto.dataset.nivell) === nivellId;
+    boto.classList.toggle("boto--actiu", actiu);
+    boto.setAttribute("aria-pressed", String(actiu));
+  }
+}
 
-  canvas.width = nivell.ample * MIDA_CASELLA;
-  canvas.height = nivell.alt * MIDA_CASELLA;
+function actualitzarDetallNivell(nivell) {
+  elementsPantalles.detallNivell.textContent =
+    `${nivell.nom}: ${nivell.obres.length} obres, ` +
+    `${nivell.vigilants.length} vigilants i dificultat ${nivell.dificultat}.`;
+}
 
-  reiniciarTemps();
-  requestAnimationFrame(buclePrincipal);
+function mostrarPantalla(pantalla) {
+  const seccions = {
+    [PANTALLA_INICI]: elementsPantalles.inici,
+    [PANTALLA_PAUSA]: elementsPantalles.pausa,
+    [PANTALLA_FI]: elementsPantalles.fi,
+  };
+
+  for (const [nom, seccio] of Object.entries(seccions)) {
+    seccio.hidden = nom !== pantalla;
+  }
+  elementsPantalles.contenidor.hidden = pantalla === PANTALLA_JOC;
+
+  if (pantalla === PANTALLA_FI) {
+    elementsPantalles.botoSeguent.hidden =
+      estatPartida.nivellId >= NIVELL_MAXIM;
+  }
+
+  const seccioVisible = seccions[pantalla];
+  if (seccioVisible) {
+    const boto = seccioVisible.querySelector("button");
+    if (boto) {
+      boto.focus();
+    }
+  }
+}
+
+async function carregarPartida({
+  nivellId = obtenirNivellInicial(),
+  iniciar = false,
+} = {}) {
+  elementsPantalles.botoIniciar.disabled = true;
+  try {
+    const resposta = await fetch(`/api/nivell/${nivellId}`);
+    if (!resposta.ok) {
+      throw new Error("No s'ha pogut carregar el nivell");
+    }
+    const nivell = await resposta.json();
+
+    estatPartida.nivellId = nivell.id;
+    estatPartida.nomNivell = nivell.nom;
+    const parametresNivell = nivell.parametres ?? {};
+    estatPartida.parametres = {
+      rangDeteccio: parametresNivell.rang_deteccio ?? RANG_DETECCIO,
+      intervalVigilants:
+        parametresNivell.interval_vigilants_ms ?? INTERVAL_MOVIMENT_VIGILANT,
+      monedes: parametresNivell.monedes ?? MONEDES_INICIALS,
+    };
+    document.title = `Furt al Museu - ${nivell.nom}`;
+
+    estatPartida.mapa = nivell.mapa;
+    estatPartida.jugador = crearJugador(
+      nivell.inici_jugador.x,
+      nivell.inici_jugador.y
+    );
+    estatPartida.obresPendents = nivell.obres.map((obra) => ({ ...obra }));
+    estatPartida.obresInicials = nivell.obres.length;
+    estatPartida.sortida = { ...nivell.sortida };
+    estatPartida.vigilants = nivell.vigilants.map(crearVigilant);
+    estatPartida.monedes = estatPartida.parametres.monedes;
+    estatPartida.soroll = null;
+    estatPartida.deteccions = 0;
+    estatPartida.direccioJugador = { dx: 1, dy: 0 };
+    estatPartida.estat = ESTAT_JUGANT;
+    estatPartida.pantalla = iniciar ? PANTALLA_JOC : PANTALLA_INICI;
+    estatPartida.teclesPremudes.clear();
+
+    canvas.width = nivell.ample * MIDA_CASELLA;
+    canvas.height = nivell.alt * MIDA_CASELLA;
+
+    actualitzarSelectorNivell(nivell.id);
+    actualitzarDetallNivell(nivell);
+    reiniciarTemps({ congelat: !iniciar });
+    mostrarPantalla(estatPartida.pantalla);
+    actualitzarHudPartida(performance.now());
+
+    if (!bucleIniciat) {
+      bucleIniciat = true;
+      requestAnimationFrame(buclePrincipal);
+    }
+  } catch (error) {
+    console.error(error);
+    elementsPantalles.detallNivell.textContent =
+      "No s'ha pogut carregar el nivell. Torna-ho a provar.";
+  } finally {
+    elementsPantalles.botoIniciar.disabled = false;
+  }
+}
+
+function pausarPartida() {
+  if (
+    estatPartida.pantalla !== PANTALLA_JOC ||
+    estatPartida.estat !== ESTAT_JUGANT
+  ) {
+    return;
+  }
+
+  const ara = performance.now();
+  estatPartida.iniciPausa = ara;
+  estatPartida.instantFi = ara;
+  estatPartida.teclesPremudes.clear();
+  estatPartida.pantalla = transicionarPantalla(
+    estatPartida.pantalla,
+    "pausar"
+  );
+  mostrarPantalla(PANTALLA_PAUSA);
+}
+
+function reprendrePartida() {
+  if (estatPartida.pantalla !== PANTALLA_PAUSA) {
+    return;
+  }
+
+  const ara = performance.now();
+  const duradaPausa = ara - (estatPartida.iniciPausa ?? ara);
+  estatPartida.inici += duradaPausa;
+  if (estatPartida.soroll) {
+    estatPartida.soroll.inici += duradaPausa;
+  }
+  estatPartida.iniciPausa = null;
+  estatPartida.instantFi = null;
+  estatPartida.últimMovimentJugador = ara;
+  estatPartida.últimMovimentVigilants = ara;
+  estatPartida.teclesPremudes.clear();
+  estatPartida.pantalla = transicionarPantalla(
+    estatPartida.pantalla,
+    "reprendre"
+  );
+  mostrarPantalla(PANTALLA_JOC);
+}
+
+function actualitzarPantallaFi() {
+  const dades = obtenirDadesActuals(
+    estatPartida.instantFi ?? performance.now()
+  );
+  const victoria = estatPartida.estat === ESTAT_VICTORIA;
+
+  elementsPantalles.etiquetaFi.textContent = victoria
+    ? "Missió complerta"
+    : "Fi de la partida";
+  elementsPantalles.titolFi.textContent = victoria
+    ? "Has escapat amb el botí"
+    : "T'han enxampat";
+  elementsPantalles.textFi.textContent = victoria
+    ? "Has recollit totes les obres i has arribat a la sortida."
+    : "Un vigilant t'ha detectat abans de sortir del museu.";
+  elementsPantalles.fiObres.textContent = dades.obres;
+  elementsPantalles.fiTemps.textContent = dades.temps;
+  elementsPantalles.fiDeteccions.textContent = String(estatPartida.deteccions);
+  elementsPantalles.fiPunts.textContent = String(dades.punts);
+  mostrarPantalla(PANTALLA_FI);
 }
 
 function obtenirTeclaMoviment() {
@@ -226,13 +398,21 @@ function comprovarFiPartida(ara) {
   );
   if (estat !== ESTAT_JUGANT && estatPartida.estat === ESTAT_JUGANT) {
     estatPartida.instantFi = ara;
+    estatPartida.teclesPremudes.clear();
+    estatPartida.estat = estat;
+    estatPartida.pantalla = transicionarPantalla(
+      estatPartida.pantalla,
+      "finalitzar"
+    );
+    actualitzarPantallaFi();
+    return;
   }
   estatPartida.estat = estat;
 }
 
-function actualitzarHudPartida(ara) {
+function obtenirDadesActuals(ara) {
   const instant = estatPartida.instantFi ?? ara;
-  const dades = obtenirDadesHud({
+  return obtenirDadesHud({
     obresRecollides:
       estatPartida.obresInicials - estatPartida.obresPendents.length,
     totalObres: estatPartida.obresInicials,
@@ -241,7 +421,10 @@ function actualitzarHudPartida(ara) {
     monedes: estatPartida.monedes,
     deteccions: estatPartida.deteccions,
   });
-  actualitzarHud(elementsHud, dades);
+}
+
+function actualitzarHudPartida(ara) {
+  actualitzarHud(elementsHud, obtenirDadesActuals(ara));
 }
 
 function dibuixarMapa() {
@@ -344,13 +527,20 @@ function dibuixar() {
 }
 
 function buclePrincipal(ara) {
-  if (estatPartida.estat === ESTAT_JUGANT) {
+  if (
+    estatPartida.pantalla === PANTALLA_JOC &&
+    estatPartida.estat === ESTAT_JUGANT
+  ) {
     actualitzarJugador(ara);
     if (!hiHaPeriodeGracia(estatPartida.inici, ara)) {
       actualitzarVigilants(ara);
     }
   }
-  if (estatPartida.soroll && !esSorollActiu(estatPartida.soroll, ara)) {
+  if (
+    estatPartida.pantalla === PANTALLA_JOC &&
+    estatPartida.soroll &&
+    !esSorollActiu(estatPartida.soroll, ara)
+  ) {
     estatPartida.soroll = null;
   }
   actualitzarHudPartida(ara);
@@ -359,11 +549,40 @@ function buclePrincipal(ara) {
 }
 
 window.addEventListener("keydown", (esdeveniment) => {
+  const teclaPausa =
+    esdeveniment.key === "p" ||
+    esdeveniment.key === "P" ||
+    esdeveniment.key === "Escape";
+
+  if (teclaPausa) {
+    if (
+      estatPartida.pantalla === PANTALLA_JOC ||
+      estatPartida.pantalla === PANTALLA_PAUSA
+    ) {
+      esdeveniment.preventDefault();
+      if (!esdeveniment.repeat) {
+        if (estatPartida.pantalla === PANTALLA_JOC) {
+          pausarPartida();
+        } else {
+          reprendrePartida();
+        }
+      }
+    }
+    return;
+  }
+
   if (esdeveniment.code === "Space" || esdeveniment.key === " ") {
+    if (estatPartida.pantalla !== PANTALLA_JOC) {
+      return;
+    }
     esdeveniment.preventDefault();
     if (!esdeveniment.repeat) {
       llançarMonedaPartida(performance.now());
     }
+    return;
+  }
+
+  if (estatPartida.pantalla !== PANTALLA_JOC) {
     return;
   }
 
@@ -377,4 +596,41 @@ window.addEventListener("keyup", (esdeveniment) => {
   estatPartida.teclesPremudes.delete(esdeveniment.key);
 });
 
-carregarPartida();
+elementsPantalles.selectorNivells.addEventListener("click", (esdeveniment) => {
+  const boto = esdeveniment.target.closest("[data-nivell]");
+  if (!boto) {
+    return;
+  }
+  carregarPartida({ nivellId: Number(boto.dataset.nivell) });
+});
+
+elementsPantalles.botoIniciar.addEventListener("click", () => {
+  carregarPartida({ nivellId: estatPartida.nivellId, iniciar: true });
+});
+
+elementsPantalles.botoReprendre.addEventListener("click", reprendrePartida);
+
+elementsPantalles.botoReiniciarPausa.addEventListener("click", () => {
+  carregarPartida({ nivellId: estatPartida.nivellId, iniciar: true });
+});
+
+elementsPantalles.botoIniciPausa.addEventListener("click", () => {
+  carregarPartida({ nivellId: estatPartida.nivellId, iniciar: false });
+});
+
+elementsPantalles.botoReiniciarFi.addEventListener("click", () => {
+  carregarPartida({ nivellId: estatPartida.nivellId, iniciar: true });
+});
+
+elementsPantalles.botoSeguent.addEventListener("click", () => {
+  carregarPartida({
+    nivellId: Math.min(NIVELL_MAXIM, estatPartida.nivellId + 1),
+    iniciar: true,
+  });
+});
+
+elementsPantalles.botoIniciFi.addEventListener("click", () => {
+  carregarPartida({ nivellId: estatPartida.nivellId, iniciar: false });
+});
+
+carregarPartida({ nivellId: obtenirNivellInicial() });
