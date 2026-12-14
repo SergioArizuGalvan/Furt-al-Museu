@@ -27,68 +27,75 @@
         <strong class="hud__valor" id="hud-monedes">3</strong>
       </div>
     </section>
-    <div class="tauler">
-      <canvas id="joc" width="600" height="440"></canvas>
-      <div class="pantalles" id="pantalles">
-        <section class="pantalla" id="pantalla-inici" aria-labelledby="titol-inici">
-          <p class="pantalla__etiqueta">Objectiu</p>
-          <h2 class="pantalla__titol" id="titol-inici">Prepara el cop</h2>
-          <p class="pantalla__text">Recull totes les obres i arriba a la sortida sense que et detectin.</p>
-          <div class="nivells" id="selector-nivells" role="group" aria-label="Selecció de nivell">
-            <button type="button" class="boto boto--nivell" data-nivell="1">Nivell 1</button>
-            <button type="button" class="boto boto--nivell" data-nivell="2">Nivell 2</button>
-            <button type="button" class="boto boto--nivell" data-nivell="3">Nivell 3</button>
-          </div>
-          <p class="pantalla__detall" id="detall-nivell">Carregant el nivell...</p>
-          <button type="button" class="boto boto--primari" id="boto-iniciar">Comença la partida</button>
-        </section>
-        <section class="pantalla" id="pantalla-pausa" aria-labelledby="titol-pausa" hidden>
-          <p class="pantalla__etiqueta">Pausa</p>
-          <h2 class="pantalla__titol" id="titol-pausa">Partida en pausa</h2>
-          <p class="pantalla__text">La partida queda aturada. Prem P o Escape per continuar.</p>
-          <div class="pantalla__accions">
-            <button type="button" class="boto boto--primari" id="boto-reprendre">Continua</button>
-            <button type="button" class="boto" id="boto-reiniciar-pausa">Reinicia</button>
-            <button type="button" class="boto" id="boto-inici-pausa">Torna a l'inici</button>
-          </div>
-        </section>
-        <section class="pantalla" id="pantalla-fi" aria-labelledby="titol-fi" aria-live="polite" hidden>
-          <p class="pantalla__etiqueta" id="etiqueta-fi">Fi de la partida</p>
-          <h2 class="pantalla__titol" id="titol-fi">Partida finalitzada</h2>
-          <p class="pantalla__text" id="text-fi"></p>
-          <dl class="resum">
-            <div>
-              <dt>Obres</dt>
-              <dd id="fi-obres">0/0</dd>
+    <div class="zona-joc">
+      <div class="tauler">
+        <canvas id="joc" width="600" height="440"></canvas>
+        <div class="pantalles" id="pantalles">
+          <section class="pantalla" id="pantalla-inici" aria-labelledby="titol-inici">
+            <p class="pantalla__etiqueta">Objectiu</p>
+            <h2 class="pantalla__titol" id="titol-inici">Prepara el cop</h2>
+            <p class="pantalla__text">Recull totes les obres i arriba a la sortida sense que et detectin.</p>
+            <div class="nivells" id="selector-nivells" role="group" aria-label="Selecció de nivell">
+              <button type="button" class="boto boto--nivell" data-nivell="1">Nivell 1</button>
+              <button type="button" class="boto boto--nivell" data-nivell="2">Nivell 2</button>
+              <button type="button" class="boto boto--nivell" data-nivell="3">Nivell 3</button>
             </div>
-            <div>
-              <dt>Temps</dt>
-              <dd id="fi-temps">00:00</dd>
+            <p class="pantalla__detall" id="detall-nivell">Carregant el nivell...</p>
+            <button type="button" class="boto boto--primari" id="boto-iniciar">Comença la partida</button>
+          </section>
+          <section class="pantalla" id="pantalla-pausa" aria-labelledby="titol-pausa" hidden>
+            <p class="pantalla__etiqueta">Pausa</p>
+            <h2 class="pantalla__titol" id="titol-pausa">Partida en pausa</h2>
+            <p class="pantalla__text">La partida queda aturada. Prem P o Escape per continuar.</p>
+            <div class="pantalla__accions">
+              <button type="button" class="boto boto--primari" id="boto-reprendre">Continua</button>
+              <button type="button" class="boto" id="boto-reiniciar-pausa">Reinicia</button>
+              <button type="button" class="boto" id="boto-inici-pausa">Torna a l'inici</button>
             </div>
-            <div>
-              <dt>Deteccions</dt>
-              <dd id="fi-deteccions">0</dd>
+          </section>
+          <section class="pantalla" id="pantalla-fi" aria-labelledby="titol-fi" aria-live="polite" hidden>
+            <p class="pantalla__etiqueta" id="etiqueta-fi">Fi de la partida</p>
+            <h2 class="pantalla__titol" id="titol-fi">Partida finalitzada</h2>
+            <p class="pantalla__text" id="text-fi"></p>
+            <dl class="resum">
+              <div>
+                <dt>Obres</dt>
+                <dd id="fi-obres">0/0</dd>
+              </div>
+              <div>
+                <dt>Temps</dt>
+                <dd id="fi-temps">00:00</dd>
+              </div>
+              <div>
+                <dt>Deteccions</dt>
+                <dd id="fi-deteccions">0</dd>
+              </div>
+              <div>
+                <dt>Punts</dt>
+                <dd id="fi-punts">0</dd>
+              </div>
+            </dl>
+            <form class="formulari-ranking" id="formulari-ranking" hidden>
+              <label class="formulari-ranking__etiqueta" for="nom-ranking">Nom per al rànquing</label>
+              <div class="formulari-ranking__fila">
+                <input class="formulari-ranking__entrada" id="nom-ranking" name="nom" type="text" minlength="1" maxlength="20" required autocomplete="nickname">
+                <button type="submit" class="boto boto--primari" id="boto-desar-ranking">Desa</button>
+              </div>
+              <p class="formulari-ranking__estat" id="estat-ranking" aria-live="polite"></p>
+            </form>
+            <div class="pantalla__accions">
+              <button type="button" class="boto boto--primari" id="boto-reiniciar-fi">Torna a jugar</button>
+              <button type="button" class="boto" id="boto-seguent">Següent nivell</button>
+              <button type="button" class="boto" id="boto-inici-fi">Inici</button>
             </div>
-            <div>
-              <dt>Punts</dt>
-              <dd id="fi-punts">0</dd>
-            </div>
-          </dl>
-          <form class="formulari-ranking" id="formulari-ranking" hidden>
-            <label class="formulari-ranking__etiqueta" for="nom-ranking">Nom per al rànquing</label>
-            <div class="formulari-ranking__fila">
-              <input class="formulari-ranking__entrada" id="nom-ranking" name="nom" type="text" minlength="1" maxlength="20" required autocomplete="nickname">
-              <button type="submit" class="boto boto--primari" id="boto-desar-ranking">Desa</button>
-            </div>
-            <p class="formulari-ranking__estat" id="estat-ranking" aria-live="polite"></p>
-          </form>
-          <div class="pantalla__accions">
-            <button type="button" class="boto boto--primari" id="boto-reiniciar-fi">Torna a jugar</button>
-            <button type="button" class="boto" id="boto-seguent">Següent nivell</button>
-            <button type="button" class="boto" id="boto-inici-fi">Inici</button>
-          </div>
-        </section>
+          </section>
+        </div>
       </div>
+      <aside class="panell-ranking" aria-labelledby="titol-ranking">
+        <h2 class="panell-ranking__titol" id="titol-ranking">Top 10</h2>
+        <p class="panell-ranking__buit" id="ranking-buit">Encara no hi ha puntuacions.</p>
+        <ol class="panell-ranking__llista" id="ranking-llista"></ol>
+      </aside>
     </div>
     <p class="controls">Mou-te amb les fletxes o WASD. Espai per llançar monedes. P o Escape per pausar.</p>
   </main>

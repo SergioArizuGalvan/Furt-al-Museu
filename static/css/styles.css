@@ -285,3 +285,70 @@ canvas {
 .formulari-ranking__estat[data-tipus="ok"] {
   color: #4ade80;
 }
+
+.zona-joc {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.panell-ranking {
+  width: 220px;
+  padding: 1rem;
+  background: var(--fons-panel);
+  border: 1px solid var(--vora);
+  border-radius: 0.75rem;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.panell-ranking__titol {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.panell-ranking__buit {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-suau);
+}
+
+.panell-ranking__llista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.panell-ranking__item {
+  display: grid;
+  grid-template-columns: 1.8rem 1fr auto;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--vora);
+  font-size: 0.85rem;
+}
+
+.panell-ranking__item:last-child {
+  border-bottom: 0;
+}
+
+.panell-ranking__posicio {
+  color: var(--text-suau);
+  font-variant-numeric: tabular-nums;
+}
+
+.panell-ranking__nom {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panell-ranking__punts {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}

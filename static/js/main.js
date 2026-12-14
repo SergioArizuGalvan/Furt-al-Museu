@@ -30,7 +30,7 @@ import {
   aplicarSoroll,
   esSorollActiu,
 } from "./monedes.js";
-import { validarEntradaRanking } from "./ranking.js";
+import { validarEntradaRanking, formatarRanking } from "./ranking.js";
 
 const MIDA_CASELLA = 40;
 const INTERVAL_MOVIMENT_JUGADOR = 130;
@@ -72,6 +72,8 @@ const elementsPantalles = {
   nomRanking: document.getElementById("nom-ranking"),
   botoDesarRanking: document.getElementById("boto-desar-ranking"),
   estatRanking: document.getElementById("estat-ranking"),
+  rankingLlista: document.getElementById("ranking-llista"),
+  rankingBuit: document.getElementById("ranking-buit"),
 };
 
 const estatPartida = {
@@ -165,6 +167,46 @@ function reiniciarFormulariRanking() {
 
 function mostrarFormulariRanking(visible) {
   elementsPantalles.formulariRanking.hidden = !visible;
+}
+
+function renderitzarRanking(entrades) {
+  const ranking = formatarRanking(entrades);
+  elementsPantalles.rankingLlista.innerHTML = "";
+  elementsPantalles.rankingBuit.hidden = ranking.length > 0;
+
+  for (const entrada of ranking) {
+    const item = document.createElement("li");
+    item.className = "panell-ranking__item";
+
+    const posicio = document.createElement("span");
+    posicio.className = "panell-ranking__posicio";
+    posicio.textContent = String(entrada.posicio);
+
+    const nom = document.createElement("span");
+    nom.className = "panell-ranking__nom";
+    nom.textContent = entrada.nom;
+
+    const punts = document.createElement("span");
+    punts.className = "panell-ranking__punts";
+    punts.textContent = String(entrada.puntuacio);
+
+    item.append(posicio, nom, punts);
+    elementsPantalles.rankingLlista.appendChild(item);
+  }
+}
+
+async function carregarRanking() {
+  try {
+    const resposta = await fetch("/api/ranking");
+    if (!resposta.ok) {
+      throw new Error("No s'ha pogut carregar el rànquing");
+    }
+    const dades = await resposta.json();
+    renderitzarRanking(dades);
+  } catch (error) {
+    console.error(error);
+    renderitzarRanking([]);
+  }
 }
 
 function mostrarPantalla(pantalla) {
@@ -486,6 +528,7 @@ async function desarPuntuacioRanking(event) {
     elementsPantalles.estatRanking.textContent =
       "Puntuació desada al rànquing.";
     elementsPantalles.estatRanking.dataset.tipus = "ok";
+    await carregarRanking();
   } catch (error) {
     console.error(error);
     estatPartida.desantRanking = false;
@@ -730,3 +773,4 @@ elementsPantalles.formulariRanking.addEventListener(
 );
 
 carregarPartida({ nivellId: obtenirNivellInicial() });
+carregarRanking();
