@@ -33,3 +33,12 @@ Objectiu: Ampliar el joc amb els estats SOSPITA, CERCA i RETORN del vigilant i e
 \- \[x] Tasca 2.5: Actualitzar el càlcul de puntuació amb bonus per temps i penalització per cada detecció amb proves a `pytest`. (RF-14, RF-15, GS-12)
 \- \[x] Tasca 2.6: Implementar la persistència i la consulta del rànquing Top 10 al backend Flask amb proves a `pytest`. (RF-16, GS-13)
 \- \[x] Tasca 2.7: Implementar les pantalles d'inici, pausa i fi de partida segons l'estat de la sessió i verificar el flux complet. (RF-17, GS-14)
+
+
+## Iteració 3
+
+Objectiu: integrar el rànquing Top 10 a la interfície i permetre desar el nom i la puntuació des de la pantalla FI únicament en cas de victòria.
+
+\- \[ ] **Tasca 3.1:** Crear una funció pura al mòdul de rànquing del frontend (p. ex. `static/js/ranking.js`) per formatar i validar les entrades del Top 10 (posició, nom d'1 a 20 caràcters i puntuació), i afegir-ne els tests unitaris executables amb `pytest`. (RF-18, RF-19 · GS-15, GS-17)
+\- \[ ] **Tasca 3.2:** Afegir a `templates/index.html` i a la lògica de la pantalla `FI` un formulari amb un camp de nom (1–20 caràcters, obligatori) i un botó de desar, visible només quan la partida acabi en `VICTÒRIA` i ocult en `DERROTA`. En enviar-lo, fer `POST /api/ranking` amb el nom i la puntuació final, i desactivar el formulari un cop desat per evitar enviaments duplicats. (RF-18 · GS-15, GS-16)
+\- \[ ] **Tasca 3.3:** Afegir a `templates/index.html` un panell lateral per al rànquing Top 10 que consulti `GET /api/ranking` en carregar la pàgina i es refresqui automàticament després de desar una nova puntuació des de la pantalla `FI`, i verificar el flux complet amb `python3 -m pytest`. (RF-19 · GS-17)

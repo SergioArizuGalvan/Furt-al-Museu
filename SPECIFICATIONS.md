@@ -5,13 +5,13 @@
 
 ## 2. User Stories (Històries d'Usuari)
 
-\## Increment 1: Producte Mínim Viable
+### Increment 1: Producte Mínim Viable
 - US-01: Com a jugador, vull moure el lladre pel mapa amb les tecles de fletxa o WASD i xocar amb les parets per desplaçar-me per les sales sense travessar murs.
 - US-02: Com a jugador, vull recollir totes les obres d'art i arribar a la sortida per guanyar la partida, o perdre si un vigilant em toca.
 - US-03: Com a jugador, vull enfrontar-me a vigilants que patrullen una ruta fixa i em persegueixen si em detecten.
 - US-04: Com a jugador, vull veure al HUD les obres recollides, el temps transcorregut i la puntuació per fer el seguiment de la partida.
 
-\## Increment 2: 
+### Increment 2: 
 - US-05: Com a jugador, vull que els vigilants sospitin, investiguin la zona i tornin a la seva ruta quan em perden de vista, per poder amagar-me i que el joc sigui més creïble.
 
 - US-06: Com a jugador, vull veure la zona que vigila cada vigilant per planificar el meu recorregut.
@@ -26,29 +26,59 @@
 
 - US-11: Com a jugador, vull pantalles d'inici, pausa i fi de partida per controlar el ritme del joc.
 
-## 3. Model de Dades (Mermaid)
-```mermaid
-  stateDiagram-v2
-      [*] --> PATRULLA
 
-      PATRULLA --> PERSECUCIÓ : jugador_detectat() [jugador_a_prop_i_linia_visio] / fixar_objectiu(pos_jugador)
-      PERSECUCIÓ --> PATRULLA : perd_jugador() [fora_abast_o_sense_linia_visio] / tornar_ruta_patrulla()
-      PERSECUCIÓ --> PERSECUCIÓ : actualitzar_objectiu() [jugador_a_prop_i_linia_visio] / perseguir_posicio(pos_jugador)
-      PERSECUCIÓ --> PATRULLA : contacte_jugador() [jugador_en_mateixa_casella_o_rang] / activar_derrota()
+### Iteració 3
+- US-12: Com a jugador, vull veure el rànquing Top 10 a la interfície i escriure el meu nom en guanyar per desar la meva puntuació, sense que em demanin nom en perdre.
+
+## 3. Model de Dades (Mermaid)
+``````mermaid
+stateDiagram-v2
+    state "PERSECUCIÓ" as PERSECUCIO
+
+    [*] --> PATRULLA : inici_partida()
+
+    PATRULLA --> PATRULLA : tic [sense_deteccio] / avançar_una_casella_ruta()
+    PATRULLA --> PERSECUCIÓ : tic [jugador_detectat] / fixar_objectiu(pos_jugador), comptar_deteccio()
+    PATRULLA --> SOSPITA : soroll_moneda [dins_radi_soroll] / fixar_objectiu(punt_impacte)
+
+    PERSECUCIÓ --> PERSECUCIÓ : tic [jugador_detectat] / fixar_objectiu(pos_jugador), perseguir()
+    PERSECUCIÓ --> SOSPITA : tic [perd_contacte_visual] / fixar_objectiu(ultima_pos_coneguda)
+
+    SOSPITA --> PERSECUCIÓ : tic [jugador_detectat] / fixar_objectiu(pos_jugador), comptar_deteccio()
+    SOSPITA --> SOSPITA : tic [no_arribat_objectiu] / avançar_cap_objectiu()
+    SOSPITA --> SOSPITA : soroll_moneda [dins_radi_soroll] / fixar_objectiu(nou_punt_impacte)
+    SOSPITA --> CERCA : tic [arribat_objectiu] / iniciar_cerca()
+
+    CERCA --> PERSECUCIÓ : tic [jugador_detectat] / fixar_objectiu(pos_jugador), comptar_deteccio()
+    CERCA --> CERCA : tic [queden_passos_cerca] / explorar_zona()
+    CERCA --> SOSPITA : soroll_moneda [dins_radi_soroll] / fixar_objectiu(punt_impacte)
+    CERCA --> RETORN : tic [cerca_esgotada] / fixar_objectiu(punt_ruta_actual)
+
+    RETORN --> PERSECUCIÓ : tic [jugador_detectat] / fixar_objectiu(pos_jugador), comptar_deteccio()
+    RETORN --> RETORN : tic [no_arribat_ruta] / avançar_cap_ruta()
+    RETORN --> SOSPITA : soroll_moneda [dins_radi_soroll] / fixar_objectiu(punt_impacte)
+    RETORN --> PATRULLA : tic [arribat_ruta] / reprendre_patrulla()
+
+    note right of PERSECUCIO
+        En PERSECUCIÓ s'ignora
+        el soroll de les monedes.
+    end note
 
 
 flowchart TD
-    A[Actualització de la partida] --> B{Un vigilant toca el jugador?}
-    B -- Sí --> C[Estat: DERROTA]
+    A[Actualització de la partida] --> B{Fora del període de gràcia i un vigilant toca el jugador?}
+    B -- Sí --> C[Estat: DERROTA i puntuació 0]
     B -- No --> D{Totes les obres recollides i jugador a la sortida?}
-    D -- Sí --> E[Estat: VICTÒRIA i càlcul de puntuació]
-    D -- No --> F[Continua la partida i actualitza HUD]
+    D -- Sí --> E[Estat: VICTÒRIA i càlcul final al backend]
+    E --> G[Pantalla FI amb desglossament, formulari nom i refresc Top 10]
+    D -- No --> F[Continua la partida i actualitza HUD provisional]
+    C --> H[Pantalla FI sense formulari de rànquing]
 
 ```
 
 ## 4. Requisits
 
-\## Increment 1: Producte Mínim Viable
+### Increment 1: Producte Mínim Viable
 
 - RF-01: El sistema ha de permetre al jugador moure el personatge pel mapa de caselles mitjançant les tecles de fletxa o WASD.
 - RF-02: Quan el jugador intente desplaçar-se cap a una casella marcada com a paret, el sistema ha d'impedir que travessi la paret i mantenir la posició actual del jugador.
@@ -60,7 +90,7 @@ flowchart TD
 - RF-08: El frontend ha de mostrar en el HUD el nombre d'obres recollides, el temps i la puntuació.
 - RF-09: Quan s'inicia o es reinicia una partida, el sistema ha d'evitar que un vigilant provoqui la derrota immediata del jugador durant els primers instants de la partida.
 
-\## Increment 2: 
+### Increment 2: 
 
 - RF-10: Estats avançats del vigilant
 Quan un vigilant detecta un indici o perd el contacte visual amb el jugador durant una partida activa, el sistema ha de gestionar les transicions entre els estats SOSPITA, CERCA, RETORN i la resta d'estats del vigilant.
@@ -86,10 +116,15 @@ Quan finalitza una partida o se sol·licita la classificació, el sistema ha de 
 - RF-17: Gestió de pantalles d'inici, pausa i fi de partida
 Durant el cicle de vida de l'aplicació, el sistema ha de mostrar i gestionar les pantalles d'inici, pausa i fi de partida segons l'estat de la sessió de joc.
 
+### Iteració 3
+
+- RF-18: Quan una partida acaba en VICTÒRIA, el sistema ha de mostrar a la pantalla FI un formulari per introduir un nom (d'1 a 20 caràcters) i enviar-lo amb la puntuació final a `POST /api/ranking`, bloquejant enviaments duplicats; en cas de DERROTA, el formulari no s'ha de mostrar.
+- RF-19: Quan es carrega l'aplicació o es desa una nova entrada al rànquing, el sistema ha de consultar `GET /api/ranking` i mostrar actualitzat a la interfície el panell del Top 10 ordenat de major a menor puntuació.
+
 
 ## 5. Criteris d’acceptació i proves (Gherkin scenarios)
 
-\## Increment 1: Producte Mínim Viable
+### Increment 1: Producte Mínim Viable
 
 - GS-01: Moviment del jugador i col·lisió amb paret
 Atès que el jugador està situat en una casella lliure adjacent a una paret a la dreta quan el jugador prem la fletxa dreta o la tecla D aleshores el jugador no travessa la paret i es manté a la seva casella actual.
@@ -134,3 +169,15 @@ Atès que s'ha registrat puntuació de partides finalitzades al servidor quan se
 
 - GS-14: Transició entre pantalles d'inici, pausa i fi de partida
 Atès que l'aplicació es troba en un estat determinat del cicle de partida quan s'inicia el joc, es pausa o s'arriba a la condició de fi de partida aleshores el sistema mostra la pantalla corresponent d'inici, pausa o fi de partida.
+
+
+### Iteració 3
+
+- GS-15: Desar el nom al rànquing en VICTÒRIA sense duplicats
+Atès que la partida ha finalitzat en VICTÒRIA i es mostra la pantalla FI amb la puntuació final quan el jugador escriu un nom vàlid (d'1 a 20 caràcters) i prem el botó de desar aleshores s'envia l'entrada a `POST /api/ranking` i es desactiva el formulari per evitar enviaments repetits.
+
+- GS-16: Sense formulari de rànquing en cas de DERROTA
+Atès que la partida ha finalitzat en DERROTA quan es mostra la pantalla FI aleshores el formulari per introduir el nom i desar la puntuació al rànquing no és visible.
+
+- GS-17: Visualització i refresc del panell Top 10 a la interfície
+Atès que existeixen puntuacions registrades al backend quan es carrega la pàgina o es desa una nova puntuació des de la pantalla FI aleshores el panell Top 10 de la interfície mostra fins a 10 entrades ordenades de major a menor puntuació amb posició, nom i punts.
