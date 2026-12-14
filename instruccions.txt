@@ -1,0 +1,13 @@
+INSTRUCCIONS PER EXECUTAR L'APLICACIÓ
+
+1. Obre la terminal a la carpeta del projecte:
+   /workspaces/sessio6
+
+2. Llança el servidor de l'aplicació (Flask) amb la comanda:
+   python3 app.py
+
+3. Per aturar el servidor en qualsevol moment, prem:
+   CTRL+C
+
+4. Un cop el servidor estigui en marxa, obre un navegador web i accedeix a:
+   http://127.0.0.1:5000
