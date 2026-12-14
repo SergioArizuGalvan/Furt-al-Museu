@@ -31,7 +31,7 @@
 - US-12: Com a jugador, vull veure el rànquing Top 10 a la interfície i escriure el meu nom en guanyar per desar la meva puntuació, sense que em demanin nom en perdre.
 
 ## 3. Model de Dades (Mermaid)
-``````mermaid
+```mermaid
 stateDiagram-v2
     state "PERSECUCIÓ" as PERSECUCIO
 
@@ -63,8 +63,8 @@ stateDiagram-v2
         En PERSECUCIÓ s'ignora
         el soroll de les monedes.
     end note
-
-
+```
+```mermaid
 flowchart TD
     A[Actualització de la partida] --> B{Fora del període de gràcia i un vigilant toca el jugador?}
     B -- Sí --> C[Estat: DERROTA i puntuació 0]
