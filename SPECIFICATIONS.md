@@ -11,6 +11,21 @@
 - US-03: Com a jugador, vull enfrontar-me a vigilants que patrullen una ruta fixa i em persegueixen si em detecten.
 - US-04: Com a jugador, vull veure al HUD les obres recollides, el temps transcorregut i la puntuació per fer el seguiment de la partida.
 
+\## Increment 2: 
+- US-05: Com a jugador, vull que els vigilants sospitin, investiguin la zona i tornin a la seva ruta quan em perden de vista, per poder amagar-me i que el joc sigui més creïble.
+
+- US-06: Com a jugador, vull veure la zona que vigila cada vigilant per planificar el meu recorregut.
+
+- US-07: Com a jugador, vull llançar monedes amb la tecla Espai per distreure els vigilants i obrir-me pas.
+
+- US-08: Com a jugador, vull jugar tres nivells cada cop més difícils per tenir un repte progressiu.
+
+- US-09: Com a jugador, vull que la puntuació premiï la rapidesa i castigui les deteccions per motivar-me a jugar amb sigil.
+
+- US-10: Com a jugador, vull desar la meva puntuació i consultar les deu millors per competir amb altres jugadors.
+
+- US-11: Com a jugador, vull pantalles d'inici, pausa i fi de partida per controlar el ritme del joc.
+
 ## 3. Model de Dades (Mermaid)
 ```mermaid
   stateDiagram-v2
