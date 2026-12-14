@@ -74,6 +74,14 @@
               <dd id="fi-punts">0</dd>
             </div>
           </dl>
+          <form class="formulari-ranking" id="formulari-ranking" hidden>
+            <label class="formulari-ranking__etiqueta" for="nom-ranking">Nom per al rànquing</label>
+            <div class="formulari-ranking__fila">
+              <input class="formulari-ranking__entrada" id="nom-ranking" name="nom" type="text" minlength="1" maxlength="20" required autocomplete="nickname">
+              <button type="submit" class="boto boto--primari" id="boto-desar-ranking">Desa</button>
+            </div>
+            <p class="formulari-ranking__estat" id="estat-ranking" aria-live="polite"></p>
+          </form>
           <div class="pantalla__accions">
             <button type="button" class="boto boto--primari" id="boto-reiniciar-fi">Torna a jugar</button>
             <button type="button" class="boto" id="boto-seguent">Següent nivell</button>

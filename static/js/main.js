@@ -30,6 +30,7 @@ import {
   aplicarSoroll,
   esSorollActiu,
 } from "./monedes.js";
+import { validarEntradaRanking } from "./ranking.js";
 
 const MIDA_CASELLA = 40;
 const INTERVAL_MOVIMENT_JUGADOR = 130;
@@ -67,6 +68,10 @@ const elementsPantalles = {
   fiTemps: document.getElementById("fi-temps"),
   fiDeteccions: document.getElementById("fi-deteccions"),
   fiPunts: document.getElementById("fi-punts"),
+  formulariRanking: document.getElementById("formulari-ranking"),
+  nomRanking: document.getElementById("nom-ranking"),
+  botoDesarRanking: document.getElementById("boto-desar-ranking"),
+  estatRanking: document.getElementById("estat-ranking"),
 };
 
 const estatPartida = {
@@ -95,6 +100,9 @@ const estatPartida = {
   últimMovimentJugador: 0,
   últimMovimentVigilants: 0,
   teclesPremudes: new Set(),
+  puntuacioFinal: 0,
+  rankingDesat: false,
+  desantRanking: false,
 };
 
 let bucleIniciat = false;
@@ -144,6 +152,21 @@ function actualitzarDetallNivell(nivell) {
     `${nivell.vigilants.length} vigilants i dificultat ${nivell.dificultat}.`;
 }
 
+function reiniciarFormulariRanking() {
+  estatPartida.rankingDesat = false;
+  estatPartida.desantRanking = false;
+  elementsPantalles.formulariRanking.hidden = true;
+  elementsPantalles.nomRanking.value = "";
+  elementsPantalles.nomRanking.disabled = false;
+  elementsPantalles.botoDesarRanking.disabled = false;
+  elementsPantalles.estatRanking.textContent = "";
+  elementsPantalles.estatRanking.dataset.tipus = "";
+}
+
+function mostrarFormulariRanking(visible) {
+  elementsPantalles.formulariRanking.hidden = !visible;
+}
+
 function mostrarPantalla(pantalla) {
   const seccions = {
     [PANTALLA_INICI]: elementsPantalles.inici,
@@ -163,9 +186,12 @@ function mostrarPantalla(pantalla) {
 
   const seccioVisible = seccions[pantalla];
   if (seccioVisible) {
-    const boto = seccioVisible.querySelector("button");
-    if (boto) {
-      boto.focus();
+    const focus =
+      pantalla === PANTALLA_FI && !elementsPantalles.formulariRanking.hidden
+        ? elementsPantalles.nomRanking
+        : seccioVisible.querySelector("button");
+    if (focus) {
+      focus.focus();
     }
   }
 }
@@ -209,6 +235,8 @@ async function carregarPartida({
     estatPartida.estat = ESTAT_JUGANT;
     estatPartida.pantalla = iniciar ? PANTALLA_JOC : PANTALLA_INICI;
     estatPartida.teclesPremudes.clear();
+    estatPartida.puntuacioFinal = 0;
+    reiniciarFormulariRanking();
 
     canvas.width = nivell.ample * MIDA_CASELLA;
     canvas.height = nivell.alt * MIDA_CASELLA;
@@ -280,6 +308,7 @@ function actualitzarPantallaFi() {
   );
   const victoria = estatPartida.estat === ESTAT_VICTORIA;
 
+  estatPartida.puntuacioFinal = dades.punts;
   elementsPantalles.etiquetaFi.textContent = victoria
     ? "Missió complerta"
     : "Fi de la partida";
@@ -293,6 +322,13 @@ function actualitzarPantallaFi() {
   elementsPantalles.fiTemps.textContent = dades.temps;
   elementsPantalles.fiDeteccions.textContent = String(estatPartida.deteccions);
   elementsPantalles.fiPunts.textContent = String(dades.punts);
+
+  reiniciarFormulariRanking();
+  mostrarFormulariRanking(victoria);
+  if (victoria) {
+    elementsPantalles.estatRanking.textContent =
+      "Escriu el teu nom per desar la puntuació.";
+  }
   mostrarPantalla(PANTALLA_FI);
 }
 
@@ -408,6 +444,61 @@ function comprovarFiPartida(ara) {
     return;
   }
   estatPartida.estat = estat;
+}
+
+async function desarPuntuacioRanking(event) {
+  event.preventDefault();
+  if (
+    estatPartida.estat !== ESTAT_VICTORIA ||
+    estatPartida.rankingDesat ||
+    estatPartida.desantRanking
+  ) {
+    return;
+  }
+
+  const validacio = validarEntradaRanking({
+    nom: elementsPantalles.nomRanking.value,
+    puntuacio: estatPartida.puntuacioFinal,
+  });
+  if (!validacio.valid) {
+    elementsPantalles.estatRanking.textContent = validacio.errors[0];
+    elementsPantalles.estatRanking.dataset.tipus = "error";
+    elementsPantalles.nomRanking.focus();
+    return;
+  }
+
+  estatPartida.desantRanking = true;
+  elementsPantalles.botoDesarRanking.disabled = true;
+  elementsPantalles.nomRanking.disabled = true;
+  elementsPantalles.estatRanking.textContent = "Desant la puntuació...";
+  elementsPantalles.estatRanking.dataset.tipus = "";
+
+  try {
+    const resposta = await fetch("/api/ranking", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(validacio.valor),
+    });
+    if (!resposta.ok) {
+      throw new Error("Error en desar");
+    }
+    estatPartida.rankingDesat = true;
+    elementsPantalles.estatRanking.textContent =
+      "Puntuació desada al rànquing.";
+    elementsPantalles.estatRanking.dataset.tipus = "ok";
+  } catch (error) {
+    console.error(error);
+    estatPartida.desantRanking = false;
+    elementsPantalles.botoDesarRanking.disabled = false;
+    elementsPantalles.nomRanking.disabled = false;
+    elementsPantalles.estatRanking.textContent =
+      "No s'ha pogut desar la puntuació. Torna-ho a provar.";
+    elementsPantalles.estatRanking.dataset.tipus = "error";
+    elementsPantalles.nomRanking.focus();
+    return;
+  }
+
+  estatPartida.desantRanking = false;
 }
 
 function obtenirDadesActuals(ara) {
@@ -632,5 +723,10 @@ elementsPantalles.botoSeguent.addEventListener("click", () => {
 elementsPantalles.botoIniciFi.addEventListener("click", () => {
   carregarPartida({ nivellId: estatPartida.nivellId, iniciar: false });
 });
+
+elementsPantalles.formulariRanking.addEventListener(
+  "submit",
+  desarPuntuacioRanking
+);
 
 carregarPartida({ nivellId: obtenirNivellInicial() });
