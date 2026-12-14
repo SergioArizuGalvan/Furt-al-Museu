@@ -33,8 +33,6 @@
 ## 3. Model de Dades (Mermaid)
 ```mermaid
 stateDiagram-v2
-    state "PERSECUCIÓ" as PERSECUCIO
-
     [*] --> PATRULLA : inici_partida()
 
     PATRULLA --> PATRULLA : tic [sense_deteccio] / avançar_una_casella_ruta()
